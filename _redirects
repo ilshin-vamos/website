@@ -1,0 +1,18 @@
+# 기존 아임웹 주소 → 새 주소
+/home                          /                             301
+/vamos-strength                /vamos-facility               301
+/vamos-coaches-only            /login                        301
+/ilshinfc-u18                  /ilshinfc-u18-m               301
+/ilshinfc-u18-u-2027           /ilshinfc-u18-u               301
+/ilshinfc-u18-u-2026           /ilshinfc-u18-u               301
+/vamos-u15                     /vamos-u15-p                  301
+/vamos-u12                     /vamos-u12-m                  301
+/82                            /vamos-u12-member             301
+/900                           /agency                       301
+/AGENCY                        /agency                       301
+/FOOTBALLNETWORK               /footballnetwork              301
+/ONLINECHANNEL                 /onlinechannel                301
+/vamos-etc                     /ci-sponsor                   301
+/CI-SPONSOR                    /ci-sponsor                   301
+/CI-ALLIANCE                   /ci-alliance                  301
+/CI-RECRUITMENT                /ci-recruitment               301
