@@ -124,8 +124,8 @@ body.menu-open{overflow:hidden}
 .b-sub a svg{color:#AEB8CF}
 
 /* sub pages */
-.ptitle{background:#0E1A33;color:#fff;padding:40px 64px}
-.ptitle-in{display:flex;flex-direction:column;gap:6px}
+.ptitle{background:#0E1A33;color:#fff;padding:20px 64px}
+.ptitle-in{display:flex;flex-direction:column;gap:4px}
 .ptitle span{font-size:14px;color:#AEB8CF}
 .ptitle h1{margin:0;font-size:36px;font-weight:900}
 .tabs{border-bottom:1px solid #E6E8EE}
@@ -186,7 +186,7 @@ body.menu-open{overflow:hidden}
   .bans{grid-template-columns:1fr;gap:14px}
   .b-tag{height:150px;padding:16px}.b-tag span{font-size:64px}
   .b-body{padding:16px}.b-t h2{font-size:19px}
-  .ptitle{padding:24px 16px}.ptitle h1{font-size:26px}
+  .ptitle{padding:14px 16px}.ptitle h1{font-size:26px}
   .tabs-in{flex-wrap:nowrap;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
   .pbody{padding:16px 16px 32px}.pbody.text{padding-top:24px}
   .stack{gap:20px}
