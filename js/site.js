@@ -1,48 +1,76 @@
 (function () {
-  // mobile menu
-  var b = document.querySelector('.burger'), m = document.getElementById('mnav');
-  if (b && m) b.addEventListener('click', function () {
-    var open = m.hidden; m.hidden = !open; b.setAttribute('aria-expanded', String(open));
-    b.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-  });
-  // keep active sub tab visible on mobile
-  var on = document.querySelector('.pt a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
-
-  // hero carousel
-  var hero = document.querySelector('.hero');
-  if (hero) {
-    var slides = hero.querySelectorAll('.slide'), dots = hero.querySelectorAll('.hero-dots button'), cur = 0, timer;
-    var load = function (s) { s.querySelectorAll('[data-src],[data-srcset]').forEach(function (e) { if (e.dataset.src) { e.src = e.dataset.src; e.removeAttribute('data-src'); } if (e.dataset.srcset) { e.srcset = e.dataset.srcset; e.removeAttribute('data-srcset'); } }); };
-    var go = function (n) {
-      n = (n + slides.length) % slides.length; load(slides[n]); load(slides[(n + 1) % slides.length]);
-      slides[cur].classList.remove('on'); dots[cur].removeAttribute('aria-current');
-      cur = n; slides[cur].classList.add('on'); dots[cur].setAttribute('aria-current', 'true');
-    };
-    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var start = function () { if (reduce) return; clearInterval(timer); timer = setInterval(function () { go(cur + 1); }, 5000); };
-    hero.querySelector('.prev').addEventListener('click', function () { go(cur - 1); start(); });
-    hero.querySelector('.next').addEventListener('click', function () { go(cur + 1); start(); });
-    dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); start(); }); });
-    setTimeout(function () { load(slides[1]); }, 1500);
-    start();
+  // full menu drawer
+  var burger = document.querySelector('.burger'), drawer = document.getElementById('all-menu');
+  function setMenu(open) {
+    if (!drawer) return;
+    drawer.hidden = !open;
+    document.body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    if (open) { var x = drawer.querySelector('.dr-x'); if (x) x.focus(); }
+    else { drawer.querySelectorAll('details[open]').forEach(function (d) { d.open = false; }); burger.focus(); }
   }
-  // rotating banner (사업 부문)
-  document.querySelectorAll('.blk-img.rot').forEach(function (box) {
-    var imgs = box.querySelectorAll('img'), i = 0;
-    setInterval(function () { imgs[i].classList.add('off'); i = (i + 1) % imgs.length; imgs[i].classList.remove('off'); }, 4000);
+  if (burger) burger.addEventListener('click', function () { setMenu(true); });
+  if (drawer) drawer.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { setMenu(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawer && !drawer.hidden) setMenu(false); });
+
+  // keep the current tab visible on phones
+  var on = document.querySelector('.tabs a.on');
+  if (on && on.scrollIntoView && window.innerWidth < 761) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+
+  // home: 시설 / 차량 / 위치 tabs
+  var seg = document.querySelectorAll('.seg [role=tab]');
+  seg.forEach(function (t) {
+    t.addEventListener('click', function () {
+      seg.forEach(function (o) {
+        var sel = o === t; o.setAttribute('aria-selected', String(sel));
+        document.getElementById(o.getAttribute('aria-controls')).hidden = !sel;
+      });
+    });
   });
 
-  // tab variants (대학 자료 학년도, 시설 분류, 회원 전용 팀)
+  // home: photo galleries with a sliding strip of 5
+  document.querySelectorAll('.gal').forEach(function (g) {
+    var data = JSON.parse(g.getAttribute('data-gal')), main = g.querySelector('.g-main img'), cap = g.querySelector('.g-cap');
+    var track = g.querySelector('.g-track'), btns = g.querySelectorAll('.th button'), prev = g.querySelector('.g-arw.prev'), next = g.querySelector('.g-arw.next');
+    var pages = Math.ceil(data.length / 5), page = 0;
+    function show(i) {
+      main.src = data[i][0]; main.alt = data[i][1] + ' 사진 ' + (i + 1);
+      cap.textContent = data[i][1] + ' · ' + (i + 1) + ' / ' + data.length;
+      btns.forEach(function (b, j) { b.setAttribute('aria-pressed', String(i === j)); });
+    }
+    function go(p) {
+      page = Math.max(0, Math.min(pages - 1, p));
+      track.style.transform = 'translateX(-' + (page * 100) + '%)';
+      if (prev) prev.disabled = page === 0;
+      if (next) next.disabled = page >= pages - 1;
+    }
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { show(i); }); });
+    if (prev) prev.addEventListener('click', function () { go(page - 1); });
+    if (next) next.addEventListener('click', function () { go(page + 1); });
+    // swipe on the strip
+    var sx = null;
+    track.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    track.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(page + (dx < 0 ? 1 : -1)); sx = null; });
+  });
+
+  // home: banner 펼치기 / 접기
+  document.querySelectorAll('.exp').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('aria-expanded') !== 'true', list = document.getElementById(b.getAttribute('aria-controls'));
+      b.setAttribute('aria-expanded', String(open));
+      b.querySelector('span').textContent = open ? '접기' : '펼치기';
+      list.hidden = !open;
+    });
+  });
+
+  // tab variants inside older pages (대학 자료 학년도, 시설 분류, 회원 전용 팀)
   document.querySelectorAll('.variants').forEach(function (box) {
     box.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-set]'); if (!btn) return;
       var set = JSON.parse(btn.getAttribute('data-set')), key = box.getAttribute('data-key');
       if (key in set) {
         box.querySelectorAll('.variant').forEach(function (v) { v.hidden = JSON.parse(v.getAttribute('data-state'))[key] !== set[key]; });
-        var shown = box.querySelector('.variant:not([hidden])'), first = shown && shown.querySelector('[data-set][aria-selected],[role=tab][aria-selected="true"]');
-        if (first) first.focus({ preventScroll: true });
       } else {
-        // thumbnail → main photo
         var v = btn.closest('.variant'), big = v && v.querySelector('img[style*="16/9"]'), th = btn.querySelector('img');
         if (big && th) { big.src = th.src; big.alt = btn.getAttribute('aria-label') || ''; }
       }
@@ -59,14 +87,13 @@
   });
 
   // login form (회원 기능 준비 중)
-  var lf = document.querySelector('.page input[autocomplete="current-password"]');
-  if (lf) {
-    var wrap = lf.closest('div[style*="max-width:400px"]');
-    var btn = wrap && wrap.querySelector('button');
-    if (btn) btn.addEventListener('click', function (e) {
+  var pw = document.querySelector('.page input[autocomplete="current-password"]');
+  if (pw) {
+    var wrap = pw.closest('div[style*="max-width:400px"]'), lb = wrap && wrap.querySelector('button');
+    if (lb) lb.addEventListener('click', function (e) {
       e.preventDefault();
       var msg = wrap.querySelector('.form-msg');
-      if (!msg) { msg = document.createElement('p'); msg.className = 'form-msg'; msg.setAttribute('role', 'status'); btn.after(msg); }
+      if (!msg) { msg = document.createElement('p'); msg.className = 'form-msg'; msg.setAttribute('role', 'status'); lb.after(msg); }
       msg.textContent = '새 홈페이지의 회원 기능을 준비하고 있습니다. 문의: 1533-0567';
     });
   }
