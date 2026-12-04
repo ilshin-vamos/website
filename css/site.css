@@ -202,3 +202,26 @@ body.menu-open{overflow:hidden}
   .page [style*="justify-content:space-between;align-items:center"]{flex-wrap:wrap}
   .page [style*="flex:0 0 120px"]{flex-basis:88px!important}
 }
+
+/* ===== white home (2026-12) ===== */
+body.home{background:#fff;color:#0E1A33}
+body.home .centerbox{background:#F4F5F8}
+body.home .seg{background:#fff;border:1px solid #E3E6EC}
+body.home .seg button{color:#5B6273}
+body.home .seg button[aria-selected="true"]{background:#0E1A33;color:#fff}
+body.home .pi p,body.home .rooms span,body.home .tr span,body.home .b-t span{color:#5B6273}
+body.home .chips span{border-color:#E3E6EC}
+body.home .g-cap{color:#fff}
+body.home .th button[aria-pressed="true"]{border-color:#0E1A33}
+body.home .g-arw{border-color:#E3E6EC;color:#0E1A33}
+body.home .g-arw:disabled{color:#C3C8D2;border-color:#EEF0F4}
+body.home .rooms,body.home .rooms div{border-color:#E3E6EC}
+body.home .b-white{background:#0E1A33;color:#fff}
+body.home .b-line{border-color:#E3E6EC;color:#0E1A33}
+body.home .tr{background:#fff;border:1px solid #E3E6EC}
+body.home .ban{background:#F4F5F8}
+body.home .exp{border-color:#E3E6EC;color:#0E1A33}
+body.home .exp[aria-expanded="true"]{background:#0E1A33;border-color:#0E1A33;color:#fff}
+body.home .b-sub{border-top-color:#E3E6EC}
+body.home .b-sub a{border-bottom-color:#E3E6EC}
+body.home .b-sub a svg{color:#5B6273}
