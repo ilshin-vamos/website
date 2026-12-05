@@ -261,3 +261,7 @@ body.home .b-sub a svg{color:#5B6273}
   .inst-wide[hidden]{display:none}
   body.sub .inst-row{padding:10px 16px}
 }
+
+/* 맨 위 막대: 화면을 내려도 계속 보임 (PC·태블릿·스마트폰) */
+.hd{position:sticky;top:0;z-index:45;background:#fff}
+.hd.dark{background:#0E1A33}
