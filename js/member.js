@@ -20,6 +20,15 @@
   };
   const out = async () => { try { await account.deleteSession({ sessionId: 'current' }); } catch (e) {} show(null); };
 
+  // 비밀번호 보기 버튼 (눈 모양)
+  const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19C5.5 19 2 12 2 12a18.6 18.6 0 0 1 5.1-5.9M9.9 5.2A9.6 9.6 0 0 1 12 5c6.5 0 10 7 10 7a18.8 18.8 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></svg>';
+  root.querySelectorAll('input[type=password]').forEach(inp => {
+    const w = document.createElement('span'); w.className = 'pwbox'; inp.replaceWith(w); w.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.setAttribute('aria-label', '비밀번호 보기'); b.innerHTML = EYE; w.appendChild(b);
+    b.onclick = () => { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.innerHTML = show ? EYE_OFF : EYE; b.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기'); inp.focus(); };
+  });
+
   // 처음: 로그인 상태 확인
   (async () => {
     if (LS('iv_keep') === '0' && !alive()) return out();
@@ -48,7 +57,7 @@
       await account.createSession({ userId: r.userId, secret: r.secret });
       const u = await account.get();
       if (!isMember(u)) { await out(); throw new Error('선수·학부모 계정만 로그인할 수 있어요.'); }
-      setKeep($('#mbr-keep').checked); $('#mbr-pw').value = ''; show(u);
+      setKeep($('#mbr-keep').checked); $('#mbr-pw').value = ''; $('#mbr-pw').type = 'password'; show(u);
     } catch (x) { err.textContent = x.message || '잠시 후 다시 해 주세요.'; err.hidden = false; }
     finally { btn.disabled = false; btn.textContent = '로그인'; }
   });
