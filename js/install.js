@@ -4,7 +4,7 @@
   let deferred = null;
   const ua = navigator.userAgent;
   // 설치한 앱으로 열렸는지: 표시 방식(standalone 등), 아이폰 홈 화면, 안드로이드 앱에서 연 흔적, 앱 시작 주소(?src=app)로 들어온 뒤 같은 창
-  try { if (/[?&]src=app\b/.test(location.search) || document.referrer.startsWith('android-app://')) sessionStorage.setItem('iv_pwa', '1'); } catch (e) {}
+  try { if (/[?&]src=app\b/.test(location.search) || /^android-app:\/\/org\.chromium\.webapk/.test(document.referrer)) sessionStorage.setItem('iv_pwa', '1'); } catch (e) {}
   // 앱 안 브라우저(구글 앱 GSA·카카오톡·네이버 등 WebView)는 표시 방식이 standalone 으로 잡히기도 해서, 설치한 앱으로 보지 않는다 → [앱 설치] 보이고 누르면 크롬으로
   // 아이폰·아이패드도 같은 앱들(구글 앱·카카오톡·인스타그램·네이버 등) 안 브라우저면 마찬가지 — 홈 화면 앱은 이런 표시가 UA에 없다
   const inWebViewAnd = (/android/i.test(ua) && /GSA\/|KAKAOTALK|NAVER\(|NAVER\/|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua))
@@ -30,15 +30,17 @@
   try { const g = new URLSearchParams(location.search).get('go'); if (g) { const h = decodeURIComponent(g.replace(/^web[+ ]ilshinvamos:\/*/i, '')); const to = h.startsWith('/') ? h : '/' + h; if (to !== location.pathname + location.hash) location.replace(to); else history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}
   const CHROME_PLAY = 'https://play.google.com/store/apps/details?id=com.android.chrome';
   const toChrome = () => { location.href = 'intent://' + location.host + location.pathname + '?install=android' + location.hash + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(CHROME_PLAY) + ';end'; };
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.dispatchEvent(new Event('mg-install-ready')); });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (installed) unmark(); document.dispatchEvent(new Event('mg-install-ready')); });
+  const waitPrompt = ms => deferred ? Promise.resolve(true) : new Promise(r => { const t = setTimeout(() => r(!!deferred), ms); addEventListener('beforeinstallprompt', () => { clearTimeout(t); r(true); }, { once: true }); });
   /* 이미 설치한 앱 (안드로이드 크롬): manifest related_applications(webapp)로 설치 여부를 알아내고, [앱 설치] 대신 [앱으로 열기].
      열기 = 패키지를 정하지 않은 intent:// — 안드로이드가 설치된 일신축구센터 앱(WebAPK)으로 연다. 앱이 안 열리고 크롬에서 그대로 열리면(?open=app) 홈 화면 아이콘 안내 */
   let installed = false;
   const OPEN_LABEL = '📲 앱으로 열기';
   const markInstalled = () => { installed = true; document.querySelectorAll('[data-install]').forEach(b => { if (/앱 설치/.test(b.textContent) && !b.querySelector('b')) b.textContent = OPEN_LABEL; const t = b.querySelector('b'); if (t && /설치/.test(t.textContent)) t.textContent = '앱으로 열기'; }); };
+  const unmark = () => { installed = false; document.querySelectorAll('[data-install]').forEach(b => { if (b.textContent === OPEN_LABEL) b.textContent = '📲 앱 설치'; const t = b.querySelector('b'); if (t && t.textContent === '앱으로 열기') t.textContent = '앱 설치'; }); };
   const checkInstalled = async () => {
     if (isStandalone() || !(isChromeAnd || isDesk || isIOSSafari)) return false;
-    if (navigator.getInstalledRelatedApps) { try { const a = await navigator.getInstalledRelatedApps(); if (a && a.length) { markInstalled(); return true; } } catch (e) {} }   // PC는 크롬·엣지 140부터
+    if (navigator.getInstalledRelatedApps && !deferred) { try { const a = await navigator.getInstalledRelatedApps(); const mine = (a || []).filter(x => x.platform === 'webapp' && (!x.url || x.url.startsWith(location.origin))); if (mine.length && !deferred) { markInstalled(); return true; } } catch (e) {} }   // PC는 크롬·엣지 140부터
     if (isDesk && LS('iv_desk_app') === '1') { markInstalled(); return true; }
     if (isIOSSafari && LS('iv_ios_app') === '1') { markInstalled(); return true; }
     return false;
@@ -120,7 +122,7 @@
     const q = new URLSearchParams(location.search);
     if (q.get('open') === 'app') {   // 앱으로 열기를 눌렀는데 크롬에서 열림 (앱이면 그대로 둔다)
       q.delete('open'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
-      if (!isStandalone() && isAndroid) openHelp();
+      if (!isStandalone() && isAndroid) waitPrompt(2500).then(can => { if (can) { unmark(); installSheet(); } else openHelp(); });
       return;
     }
     if (q.get('install') === 'ios') {   // 다른 브라우저에서 사파리로 넘어옴 → 바로 설치 방법(이미 설치했으면 여는 방법)
@@ -145,9 +147,11 @@
   addEventListener('beforeinstallprompt', () => { const m = document.getElementById('instMan'); if (m) m.hidden = true; });
   async function install() {
     if (isStandalone()) return toastIt('이미 앱으로 열려 있어요.');
-    if (installed || (!deferred && await checkInstalled())) return openApp();
+    if (isChromeAnd && !deferred) await waitPrompt(2500);
+    if (!deferred && (installed || await checkInstalled())) return openApp();
     if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; if (r && r.outcome === 'accepted') toastIt('설치하고 있어요.'); return; }
-    if (isAndroid && !isChromeAnd) return sheet(`<p class="inst-p">앱 설치는 <b>크롬</b>에서 할 수 있어요. 아래 버튼을 누르면 크롬이 열리고, 크롬에서 <b>[설치]</b> 버튼만 누르면 돼요.</p><p class="hint" style="margin:8px 0 0">크롬이 없으면 플레이스토어의 크롬 설치 화면이 열려요.</p><button class="btn block" id="instChrome" style="margin-top:14px">크롬으로 열기</button>`, () => document.getElementById('instChrome').onclick = toChrome);
+    const chromeSheet = () => sheet(`<p class="inst-p">앱 설치는 <b>크롬</b>에서 할 수 있어요. 아래 버튼을 누르면 크롬이 열리고, 크롬에서 <b>[설치]</b> 버튼만 누르면 돼요.</p><p class="hint" style="margin:8px 0 0">크롬이 없으면 플레이스토어의 크롬 설치 화면이 열려요.</p><button class="btn block" id="instChrome" style="margin-top:14px">크롬으로 열기</button><p class="hint" style="margin:8px 0 0">그래도 안 열리면 오른쪽 위(또는 아래) <b>⋮ 메뉴 → 다른 브라우저로 열기</b>를 눌러 주세요.</p>`, () => document.getElementById('instChrome').onclick = toChrome);
+    if (isAndroid && !isChromeAnd) { let left = false; const h = () => { if (document.visibilityState === 'hidden') left = true; }; document.addEventListener('visibilitychange', h); toChrome(); setTimeout(() => { document.removeEventListener('visibilitychange', h); if (!left && document.visibilityState === 'visible') chromeSheet(); }, 1800); return; }
     if (isIOS && !isIOSSafari) return toSafari();
     if (inApp) return sheet(`<p class="inst-p">지금은 앱 안의 브라우저라 설치할 수 없어요. 오른쪽 위(또는 아래) <b>⋮ 메뉴 → 다른 브라우저로 열기</b>를 눌러 ${isIOS ? '<b>사파리</b>' : '<b>크롬</b>'}에서 ilshin-vamos.co.kr 을 열고 다시 설치해 주세요.</p>`);
     if (isIOS) return iosSteps();
