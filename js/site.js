@@ -86,15 +86,11 @@
     });
   });
 
-  // login form (회원 기능 준비 중)
-  var pw = document.querySelector('.page input[autocomplete="current-password"]');
-  if (pw) {
-    var wrap = pw.closest('div[style*="max-width:400px"]'), lb = wrap && wrap.querySelector('button');
-    if (lb) lb.addEventListener('click', function (e) {
-      e.preventDefault();
-      var msg = wrap.querySelector('.form-msg');
-      if (!msg) { msg = document.createElement('p'); msg.className = 'form-msg'; msg.setAttribute('role', 'status'); lb.after(msg); }
-      msg.textContent = '새 홈페이지의 회원 기능을 준비하고 있습니다. 문의: 1533-0567';
-    });
-  }
+  // 맨 위 '로그인' 버튼: 선수·학부모가 로그인해 있으면 이름을 보여 준다 (로그인 상태 유지를 끄고 브라우저를 닫았으면 지운다)
+  try {
+    var keepOff = localStorage.getItem('iv_keep') === '0' && document.cookie.split('; ').every(function (c) { return c.indexOf('iv_alive=') !== 0; });
+    if (keepOff) localStorage.removeItem('iv_member');
+    var who = localStorage.getItem('iv_member');
+    if (who) document.querySelectorAll('.hd-r .pill:not(.inst-btn) .acct').forEach(function (s) { s.textContent = who; s.parentElement.setAttribute('aria-label', who + ' · 내 계정'); });
+  } catch (e) {}
 })();
