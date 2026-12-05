@@ -291,3 +291,7 @@ body.home .b-sub a svg{color:#5B6273}
 .mbr-out{height:46px;border:1px solid #D7DBE5;border-radius:12px;background:#fff;color:#B4232B;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer}
 .mbr-note{margin:0;text-align:center;font-size:13px;color:#5B6275;line-height:1.6}
 @media (max-width:760px){.mbr{padding:20px 12px 60px}.mbr-card{padding:22px 18px}}
+.pwbox{position:relative;display:block}
+.pwbox input{width:100%;box-sizing:border-box;padding-right:52px!important}
+.pwbox .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:8px;background:none;color:#5B6275;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pwbox .eye:hover{background:#F1F3F7;color:#0E1A33}
