@@ -42,18 +42,26 @@
 </div>
 
 <main id="main">
-<div class="ptitle"><div class="ptitle-in"><span>계정</span><h1>로그인</h1></div></div><div class="pbody"><div class="page"><div class="page">
-  <div style="max-width:400px;margin:0 auto;padding:80px 16px 120px;display:flex;flex-direction:column;gap:14px">
-    <h1 style="margin:0 0 12px;text-align:center;font-family:'Oswald';font-weight:600;font-size:30px;letter-spacing:1px">LOGIN</h1>
-    <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">아이디<input type="text" autocomplete="username" style="height:48px;border:1px solid #CFCFCF;padding:0 14px;font-size:15px;font-family:inherit"></label>
-    <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">비밀번호<input type="password" autocomplete="current-password" style="height:48px;border:1px solid #CFCFCF;padding:0 14px;font-size:15px;font-family:inherit"></label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px"><input type="checkbox" style="width:18px;height:18px">로그인상태유지</label>
-    <button type="submit" style="height:52px;border:0;background:#EE3A43;color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer">로그인</button>
-    <div style="display:flex;justify-content:space-between;font-size:14px;margin-top:6px"><a href="/signup">회원가입</a><a href="/find-account">아이디 · 비밀번호 찾기</a></div>
-    <p style="margin:24px 0 0;padding:16px;background:#F5F5F5;font-size:13px;line-height:1.7;color:#555">회원 전용 게시물을 읽기 위해서는 회원가입 후 사무장에게 승인 요청이 필요합니다. (현재 소속 및 졸업생 선수와 학부모님 가능)</p>
-  </div>
+<div class="ptitle"><div class="ptitle-in"><span>계정</span><h1>로그인</h1></div></div><div class="pbody"><div class="page"><div class="mbr" id="mbr">
+ <form class="mbr-card" id="mbr-form" novalidate>
+  <div class="mbr-h"><b>선수 · 학부모 로그인</b><span>로그인하면 회원 전용 영상과 대학 입시 자료를 모두 볼 수 있어요.</span></div>
+  <div class="mbr-f"><span class="mbr-l"><i>1</i>구분</span><div class="mbr-pick two" data-name="type"><button type="button" aria-pressed="false">선수</button><button type="button" aria-pressed="false">유아</button></div></div>
+  <div class="mbr-f"><span class="mbr-l"><i>2</i>관계</span><div class="mbr-pick" data-name="relation"><button type="button" aria-pressed="false">본인</button><button type="button" aria-pressed="false">아버지</button><button type="button" aria-pressed="false">어머니</button><button type="button" aria-pressed="false">형</button><button type="button" aria-pressed="false">누나</button><button type="button" aria-pressed="false">삼촌</button><button type="button" aria-pressed="false">고모 · 이모</button><button type="button" aria-pressed="false">친할아버지</button><button type="button" aria-pressed="false">친할머니</button><button type="button" aria-pressed="false">외할아버지</button><button type="button" aria-pressed="false">외할머니</button></div></div>
+  <label class="mbr-f"><span class="mbr-l"><i>3</i>선수 이름 <small>한국어 또는 영어</small></span><input id="mbr-player" autocomplete="username" required></label>
+  <label class="mbr-f"><span class="mbr-l"><i>4</i>비밀번호</span><input id="mbr-pw" type="password" autocomplete="current-password" required></label>
+  <label class="mbr-keep"><input type="checkbox" id="mbr-keep"> 로그인 상태 유지 <small>내 기기에서만 켜 주세요</small></label>
+  <p class="mbr-err" id="mbr-err" role="alert" hidden></p>
+  <button class="mbr-go" id="mbr-go" type="submit">로그인</button>
+  <p class="mbr-note">계정은 사무실에서 만들어 드려요. 비밀번호를 잊으면 사무실(<a href="tel:1533-0567">1533-0567</a>)로 연락 주세요.</p>
+ </form>
+ <div class="mbr-card" id="mbr-in" hidden>
+  <div class="mbr-h"><b><span id="mbr-name"></span> 님</b><span>로그인되어 있어요. 회원 전용 영상과 대학 입시 자료를 모두 볼 수 있어요.</span></div>
+  <a class="mbr-go" href="/">첫 화면으로</a>
+  <button class="mbr-out" id="mbr-out" type="button">로그아웃</button>
+ </div>
 </div>
-</div></div>
+<script src="/js/vendor/appwrite-29.5.0.js" defer></script>
+<script src="/js/member.js" defer></script></div></div>
 </main>
 <footer class="ft light">
   <div class="ft-head"><strong class="ft-word">ILSHIN FC VAMOS ACADEMY</strong><div class="ft-sns"><a href="https://www.youtube.com/@ANSAN-VAMOS-BROTHER" target="_blank" rel="noopener" aria-label="유튜브"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg></a><a href="https://www.instagram.com/vamos_academy_official/" target="_blank" rel="noopener" aria-label="인스타그램"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a><a href="https://blog.naver.com/vamos-academy" target="_blank" rel="noopener" aria-label="네이버 블로그"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></a><a href="https://pf.kakao.com/_xgTXwxj" target="_blank" rel="noopener" aria-label="카카오톡 채널"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6L6.5 20l3.7-2.3c.6.1 1.2.1 1.8.1 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></a></div></div>
