@@ -1,1 +1,55 @@
-{"name":"일신축구센터 바모스아카데미","short_name":"VAMOS","start_url":"/","display":"standalone","background_color":"#ffffff","theme_color":"#0E1A33","icons":[{"src":"/img/app-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/img/app-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"/img/app-maskable-192.png","sizes":"192x192","type":"image/png","purpose":"maskable"},{"src":"/img/app-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+{
+ "id": "/",
+ "name": "일신축구센터 바모스아카데미",
+ "short_name": "일신축구센터",
+ "description": "일신축구센터 바모스아카데미 — 고등부·중등부·초등부·유치부 축구 아카데미",
+ "lang": "ko",
+ "start_url": "/?src=app",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#0E1A33",
+ "categories": [
+  "sports",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "/img/app-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/img/app-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/img/app-maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/img/app-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://ilshin-vamos.co.kr/manifest.webmanifest",
+   "id": "https://ilshin-vamos.co.kr/"
+  }
+ ],
+ "protocol_handlers": [
+  {
+   "protocol": "web+ilshinvamos",
+   "url": "/?go=%s"
+  }
+ ]
+}
