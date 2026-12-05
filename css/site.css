@@ -265,3 +265,29 @@ body.home .b-sub a svg{color:#5B6273}
 /* 맨 위 막대: 화면을 내려도 계속 보임 (PC·태블릿·스마트폰) */
 .hd{position:sticky;top:0;z-index:45;background:#fff}
 .hd.dark{background:#0E1A33}
+/* 선수·학부모 로그인 */
+.mbr{display:flex;justify-content:center;padding:40px 16px 80px}
+.mbr-card{width:520px;max-width:100%;background:#fff;border:1px solid #E6E8EE;border-radius:18px;padding:30px 30px;display:flex;flex-direction:column;gap:18px}
+.mbr-card[hidden]{display:none}
+.mbr-h b{display:block;font-size:22px;font-weight:900;color:#0E1A33}
+.mbr-h span{display:block;margin-top:4px;font-size:14px;color:#5B6275;line-height:1.6}
+.mbr-f{display:flex;flex-direction:column;gap:8px}
+.mbr-l{font-size:14px;font-weight:700;color:#141414;display:flex;align-items:center;gap:6px}
+.mbr-l i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#0E1A33;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.mbr-l small{font-weight:500;color:#8A93A8;font-size:12px}
+.mbr-pick{display:flex;flex-wrap:wrap;gap:6px}
+.mbr-pick button{min-height:38px;padding:0 13px;border:1px solid #D7DBE5;border-radius:999px;background:#fff;font:500 14px 'Noto Sans KR',sans-serif;color:#141414;cursor:pointer}
+.mbr-pick.two button{flex:1;min-height:46px;border-radius:12px;font-size:15px}
+.mbr-pick button[aria-pressed="true"]{background:#0E1A33;border-color:#0E1A33;color:#fff;font-weight:700}
+.mbr-f input{height:48px;border:1px solid #D7DBE5;border-radius:12px;padding:0 14px;font:500 16px 'Noto Sans KR',sans-serif}
+.mbr-f input:focus{outline:2px solid #2350B8;outline-offset:-1px}
+.mbr-keep{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.mbr-keep input{width:18px;height:18px;margin:0;accent-color:#0E1A33}
+.mbr-keep small{color:#8A93A8;font-size:12px}
+.mbr-err{margin:0;font-size:13px;color:#B4232B;background:#FDE8E9;border-radius:10px;padding:10px 12px;line-height:1.6}
+.mbr-err[hidden]{display:none}
+.mbr-go{height:50px;border:0;border-radius:12px;background:#0E1A33;color:#fff;font:700 16px 'Noto Sans KR',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.mbr-go:disabled{opacity:.6}
+.mbr-out{height:46px;border:1px solid #D7DBE5;border-radius:12px;background:#fff;color:#B4232B;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer}
+.mbr-note{margin:0;text-align:center;font-size:13px;color:#5B6275;line-height:1.6}
+@media (max-width:760px){.mbr{padding:20px 12px 60px}.mbr-card{padding:22px 18px}}
