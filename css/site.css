@@ -483,3 +483,14 @@ html.pv-open{overflow:hidden}
 .kn-lab{font-size:12px;font-weight:700;color:#D02A33}.kn-it h3{margin:0;font-size:21px;font-weight:900;color:#0E1A33}
 .kn-it p,.kn-it li{font-size:15px;line-height:1.8;color:#3A3F4B}.kn-it p{margin:8px 0 0;font-weight:700;color:#0E1A33}.kn-it ul{margin:0;padding-left:18px}
 @media (max-width:720px){.al-grid{grid-template-columns:1fr}.al-im{width:96px}.bx button.mb{padding:16px}.mb-gate{padding:56px 16px}}
+/* 회원 전용: 목록은 공개, 영상은 회원만 */
+.mb-bar{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;background:#0E1A33;color:#fff}
+.mb-bar p{margin:0;flex:1;font-size:14px;line-height:1.6;color:#C9D1E3;word-break:keep-all}.mb-bar p b{display:block;color:#fff;font-size:16px}
+.mb-bar .btn-y{flex:none;min-height:44px;padding:0 20px;border-radius:999px;background:#EEE95A;color:#0E1A33;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
+.mb-lock.s{width:44px;height:44px;flex:none;background:#EEE95A;color:#0E1A33}
+.vd-th.vd-lk{background:#0E1A33 radial-gradient(circle at 85% 15%,rgba(238,58,67,.45),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 40px,transparent 40px 80px)}
+.vd-lkm{position:absolute;left:14px;right:14px;bottom:36px;display:flex;flex-direction:column;gap:2px;color:#fff;pointer-events:none}
+.vd-lkm b{font-family:Oswald,sans-serif;font-weight:600;font-size:30px;line-height:1;color:#EEE95A}.vd-lkm small{font-size:13px;color:#C9D1E3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd.lk .vd-p{background:rgba(255,255,255,.14);color:#EEE95A}
+.mb-gate.in{background:none;padding:24px 8px}.mb-gate.in h3{margin:4px 0 0;font-size:22px;color:#0E1A33}
+@media (max-width:720px){.mb-bar{flex-wrap:wrap}.mb-bar .btn-y{width:100%;justify-content:center}}
