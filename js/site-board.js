@@ -72,11 +72,14 @@
     'member': function (L) {
       var cat = function (p) { var t = p.title; return /^진학/.test(t) ? '진학경기' : /스토브/.test(t) ? '스토브리그' : /^연습/.test(t) ? '연습경기' : /리그/.test(t) ? '리그' : /^대회/.test(t) ? '대회' : '기타'; };
       var C = ['대회', '리그', '진학경기', '스토브리그', '연습경기', '기타'];
-      return head('회원 전용', L.length, '선수·학부모 회원에게만 공개하는 ' + T.n + ' 경기 전체 영상이에요. 카드를 누르면 바로 재생돼요.', [['all', '전체', L.length]].concat(C.map(function (c) { return [c, c, cnt(L, function (p) { return cat(p) === c; })]; }))) +
+      var lk = L.some(function (p) { return p.locked; });
+      return head('경기 전체 영상', L.length, T.full + '이 치른 대회·리그·진학경기·연습경기의 전체 영상이에요. ' + (lk ? '목록은 누구나 볼 수 있고, 영상은 선수·학부모 회원만 볼 수 있어요.' : '카드를 누르면 바로 재생돼요.'), [['all', '전체', L.length]].concat(C.map(function (c) { return [c, c, cnt(L, function (p) { return cat(p) === c; })]; }))) +
+        (lk ? '<div class="mb-bar"><span class="mb-lock s">' + LOCK + '</span><p><b>회원 전용 영상</b>선수·학부모 회원으로 로그인하면 모든 경기 영상을 볼 수 있어요.</p><a class="btn-y" href="' + loginUrl() + '">회원 로그인</a></div>' : '') +
         '<div class="vd-grid">' + L.map(function (p) {
           var m = String(p.title).match(/^(.+?)\s*\((.+)\)\s*(.*)$/) || [0, p.title, '', ''];
           var n = (p.body || []).filter(function (b) { return b.t === 'yt'; }).length;
-          return '<button type="button" class="bx-it vd" data-cat="' + cat(p) + '" data-id="' + esc(p.id) + '"><div class="vd-th">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="" loading="lazy">' : '') + '<span class="vd-k c-' + Math.min(3, C.indexOf(cat(p))) + '">' + esc(m[1]) + '</span><span class="vd-p">' + PLAY + '</span>' + (n > 1 ? '<span class="vd-n">영상 ' + n + '개</span>' : '') + '<span class="vd-g">전체 경기</span></div><div class="vd-b"><h4>' + esc(m[2] || m[1]) + '</h4>' + meta(p) + '</div></button>';
+          if (p.locked) n = p.n || 1;
+          return '<button type="button" class="bx-it vd' + (p.locked ? ' lk' : '') + '" data-cat="' + cat(p) + '" data-id="' + esc(p.id) + '"><div class="vd-th' + (p.locked ? ' vd-lk' : '') + '">' + (p.thumb && !p.locked ? '<img src="' + esc(p.thumb) + '" alt="" loading="lazy">' : '') + (p.locked ? '<span class="vd-lkm"><b>' + esc(String(p.date || '').slice(5).replace('-', '.')) + '</b><small>' + esc(m[2] || '') + '</small></span>' : '') + '<span class="vd-k c-' + Math.min(3, C.indexOf(cat(p))) + '">' + esc(m[1]) + '</span><span class="vd-p">' + (p.locked ? LOCK : PLAY) + '</span>' + (n > 1 ? '<span class="vd-n">영상 ' + n + '개</span>' : '') + '<span class="vd-g">' + (p.locked ? '회원 전용' : '전체 경기') + '</span></div><div class="vd-b"><h4>' + esc(m[2] || m[1]) + '</h4>' + meta(p) + '</div></button>';
         }).join('') + '</div>';
     },
     'alliance': function (L) {
@@ -149,12 +152,18 @@
     return h;
   }
   var dlg = null;
+  var LOCK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  var loginUrl = function () { return '/login?next=' + encodeURIComponent(location.pathname); };
+  function lockHtml(p) {
+    return '<div class="mb-gate in"><span class="mb-lock">' + LOCK + '</span><h3>회원 전용 영상' + (p.n > 1 ? ' ' + p.n + '개' : '') + '</h3><p>경기 전체 영상은 일신축구센터 선수·학부모 회원만 볼 수 있어요.<br>사무실에서 받은 계정으로 로그인해 주세요.</p><a class="btn-y" data-login href="' + loginUrl() + '">회원 로그인</a></div>';
+  }
   function openPost(p, push) {
     if (!dlg) { dlg = document.createElement('div'); dlg.className = 'pv'; dlg.hidden = true; document.body.appendChild(dlg); dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-x]')) closePost(); var y = e.target.closest('[data-yt]'); if (y) y.outerHTML = '<div class="pv-yt on"><iframe src="https://www.youtube-nocookie.com/embed/' + y.getAttribute('data-yt') + '?autoplay=1&rel=0" title="영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'; }); }
     var tag = (p.tags || [])[0] || p.cat || p.kind || p.ym || '';
-    dlg.innerHTML = '<article class="pv-box" role="dialog" aria-modal="true" aria-label="' + esc(p.title) + '"><header class="pv-h"><div>' + (tag ? '<span class="pv-tag">' + esc(tag) + '</span>' : '') + '<h2>' + esc(p.title) + '</h2>' + meta(p) + '</div><button type="button" class="pv-x" data-x aria-label="닫기">' + X + '</button></header><div class="pv-body">' + bodyHtml(p) + '</div></article>';
+    dlg.innerHTML = '<article class="pv-box" role="dialog" aria-modal="true" aria-label="' + esc(p.title) + '"><header class="pv-h"><div>' + (tag ? '<span class="pv-tag">' + esc(tag) + '</span>' : '') + '<h2>' + esc(p.title) + '</h2>' + meta(p) + '</div><button type="button" class="pv-x" data-x aria-label="닫기">' + X + '</button></header><div class="pv-body">' + (p.locked ? lockHtml(p) : bodyHtml(p)) + '</div></article>';
     dlg.hidden = false; document.documentElement.classList.add('pv-open');
     var a = dlg.querySelector('[data-yt]'); if (a && (KIND === 'videos' || KIND === 'member')) a.click();
+    var lg = dlg.querySelector('[data-login]'); if (lg) lg.focus();
     if (push !== false) try { history.pushState({ pv: p.id }, '', '#' + p.id); } catch (e) { }
   }
   function closePost(fromPop) { if (!dlg || dlg.hidden) return; dlg.hidden = true; dlg.innerHTML = ''; document.documentElement.classList.remove('pv-open'); if (!fromPop && location.hash) try { history.back(); } catch (e) { } }
@@ -193,9 +202,7 @@
     return fetch(API, { method: 'POST', headers: h, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (d) { d.status = r.status; return d; }, function () { return { status: r.status }; }); });
   }
   /* ---------- 회원 전용: 홈페이지 로그인(선수·학부모)한 사람만 ---------- */
-  function gate(msg) {
-    root.innerHTML = '<div class="mb-gate"><span class="mb-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h2>회원 전용 게시판</h2><p>' + msg + '</p><a class="btn-y" href="/login?next=' + encodeURIComponent(location.pathname) + '">회원 로그인</a></div>';
-  }
+
   function session() {
     var LS = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     if (LS('iv_keep') === '0' && !document.cookie.split('; ').some(function (c) { return c.indexOf('iv_alive=') === 0; })) return Promise.resolve(null);
@@ -207,13 +214,14 @@
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (n) { if (!n || !n.access_token) return null; if (!n.expires_at) n.expires_at = Math.floor(Date.now() / 1000) + (n.expires_in || 3600); try { localStorage.setItem('iv-auth', JSON.stringify(n)); } catch (e) { } return n.access_token; }).catch(function () { return null; });
   }
   function member() {
-    root.innerHTML = '<p class="bx-load">불러오는 중…</p>';
+    // 목록은 누구나: 사본 → 서버 공개 목록. 로그인한 회원이면 영상까지 받아 다시 그린다
+    try { var sd = document.getElementById('bd-seed'); draw(sd ? JSON.parse(sd.textContent) : []); } catch (e) { draw([]); }
+    var full = false;
+    call({ action: 'site.board', board: BOARD }).then(function (d) { if (!full && d && Array.isArray(d.posts)) draw(d.posts); }).catch(function () { });
     session().then(function (tk) {
-      if (!tk) return gate('일신축구센터 선수·학부모 회원만 볼 수 있어요. 사무실에서 받은 계정으로 로그인해 주세요.');
-      return call({ action: 'site.member', board: BOARD }, tk).then(function (d) {
-        if (d && Array.isArray(d.posts)) return draw(d.posts);
-        gate(d && d.status === 403 ? '이 계정으로는 볼 수 없어요. 선수·학부모 회원 계정으로 로그인해 주세요.' : '로그인이 끝났어요. 다시 로그인해 주세요.');
-      });
-    }).catch(function () { gate('잠시 뒤 다시 열어 주세요.'); });
+      if (!tk) return;
+      return call({ action: 'site.member', board: BOARD }, tk).then(function (d) { if (d && Array.isArray(d.posts)) { full = true; draw(d.posts); } });
+    }).catch(function () { });
   }
+
 })();
