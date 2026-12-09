@@ -63,10 +63,9 @@
         }).join('') + '</div>';
     },
     'news': function (L) {
-      var f = L[0], rest = L.slice(1);
+      var rest = L;
       var tag = function (p) { return (p.tags || [])[0] ? '<span class="nw-tag">' + esc(p.tags[0]) + '</span>' : ''; };
       return head('소식 · 뉴스', L.length, '선수 선발, 전지훈련, 졸업생 소식 등 ' + T.n + ' 선수단의 이야기를 전해요.') +
-        (f ? '<button type="button" class="bx-it nw-top" data-cat="all" data-id="' + esc(f.id) + '"><div class="nw-art">' + (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="" loading="lazy">' : '<span>NEWS</span>') + '</div><div class="nw-tb">' + tag(f) + '<h3>' + esc(f.title) + '</h3>' + meta(f) + '</div></button>' : '') +
         '<div class="nw-grid">' + rest.map(function (p) { return '<button type="button" class="bx-it nw" data-cat="all" data-id="' + esc(p.id) + '"><div class="nw-im">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="" loading="lazy">' : '') + '</div><div class="nw-b">' + tag(p) + '<h4>' + esc(p.title) + '</h4>' + meta(p) + '</div></button>'; }).join('') + '</div>';
     },
     'member': function (L) {
