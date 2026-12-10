@@ -94,3 +94,24 @@
     if (who) document.querySelectorAll('.hd-r .pill:not(.inst-btn) .acct').forEach(function (s) { s.textContent = who; s.parentElement.setAttribute('aria-label', who + ' · 내 계정'); });
   } catch (e) {}
 })();
+
+/* 공유 버튼 (상단 맨 왼쪽): 스마트폰은 공유 창(카톡·문자 등), PC는 링크 복사 */
+(function () {
+  function toast(msg) {
+    var t = document.createElement('div'); t.className = 'share-toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t); requestAnimationFrame(function () { t.classList.add('on'); });
+    setTimeout(function () { t.classList.remove('on'); setTimeout(function () { t.remove(); }, 300); }, 2000);
+  }
+  function copy(url) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(url);
+    return new Promise(function (ok, no) { var a = document.createElement('textarea'); a.value = url; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy') ? ok() : no(); } catch (e) { no(e); } a.remove(); });
+  }
+  document.querySelectorAll('[data-share]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var url = location.origin + location.pathname, title = document.title;
+      var touch = window.matchMedia('(pointer:coarse)').matches;
+      if (navigator.share && touch) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
+      copy(url).then(function () { toast('페이지 링크를 복사했어요'); }, function () { toast(url); });
+    });
+  });
+})();
