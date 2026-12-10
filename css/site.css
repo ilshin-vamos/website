@@ -22,8 +22,8 @@ a{color:inherit}
 .hd.dark .w-ko{color:#AEB8CF}
 .hd-r{display:flex;align-items:center;gap:10px;flex:none}
 .pill{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 18px;border:1px solid #E6E8EE;border-radius:999px;text-decoration:none;font-size:14px;font-weight:700}
-.burger{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #E6E8EE;border-radius:12px;background:transparent;color:inherit;cursor:pointer}
-.hd.dark .pill,.hd.dark .burger{border-color:rgba(255,255,255,.14)}
+.burger,.share-btn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #E6E8EE;border-radius:12px;background:transparent;color:inherit;cursor:pointer;flex:none}
+.hd.dark .pill,.hd.dark .burger,.hd.dark .share-btn{border-color:rgba(255,255,255,.14)}
 
 /* drawer */
 .drawer{position:fixed;inset:0;z-index:50}
@@ -560,3 +560,5 @@ html.pv-open{overflow:hidden}
 .ig-off svg{color:#C13584}
 .ig-off p{margin:0;font-size:15px;line-height:1.7;word-break:keep-all}.ig-off b{color:#0E1A33}
 @media (max-width:760px){.ig-off{padding:32px 16px}.ig-off p{font-size:14px}}
+.share-toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,12px);background:#0E1A33;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;z-index:200;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center;word-break:break-all}
+.share-toast.on{opacity:1;transform:translate(-50%,0)}
