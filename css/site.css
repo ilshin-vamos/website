@@ -505,3 +505,53 @@ html.pv-open{overflow:hidden}
 @media (max-width:760px){
   .pbody,.pbody.text{padding-top:24px;padding-bottom:40px}
 }
+
+/* 운영 철학 — '일신'에 담긴 뜻 · 우리가 지키는 세 가지 */
+.ph-sec{display:flex;flex-direction:column;gap:20px}
+.ph-eb{font-family:Oswald,sans-serif;font-size:14px;font-weight:600;letter-spacing:.12em;color:#EE3A43}
+.ph-h{margin:-12px 0 0;font-size:24px;font-weight:900;color:#0E1A33}
+.ph-ilshin{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px;align-items:center}
+.ph-han{background:#0E1A33;border-radius:20px;display:grid;grid-template-columns:1fr 1fr;padding:36px 24px}
+.ph-han div{display:flex;flex-direction:column;align-items:center;gap:12px}
+.ph-han b{font-family:'Noto Serif KR',serif;font-weight:900;font-size:132px;line-height:1;color:#F6F5F0}
+.ph-han span{font-size:18px;font-weight:700;color:#EEE95A}
+.ph-txt{display:flex;flex-direction:column;gap:16px}
+.ph-txt h3{margin:0;font-size:30px;line-height:1.35;font-weight:900;color:#0E1A33;word-break:keep-all}
+.ph-txt i{display:block;width:64px;height:4px;background:#EE3A43}
+.ph-txt p{margin:0;font-size:16px;line-height:1.9;color:#3A3F4B;word-break:keep-all}
+.ph-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ph-card{border:1px solid #E3E6EC;border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.ph-card .t{font-size:13px;font-weight:700;color:#EE3A43}
+.ph-card h3{margin:0;font-size:19px;line-height:1.45;color:#0E1A33;word-break:keep-all}
+.ph-card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+.ph-card li{font-size:15px;line-height:1.7;color:#3A3F4B;word-break:keep-all}
+.ph-list article:first-child{border-top:1px solid #DADDE5}
+@media (max-width:1100px){.ph-three{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .ph-ilshin{grid-template-columns:1fr;gap:24px}
+  .ph-han{padding:28px 16px}.ph-han b{font-size:96px}.ph-han span{font-size:16px}
+  .ph-txt h3{font-size:24px}.ph-txt p{font-size:15px}.ph-h{font-size:21px}
+}
+
+/* 활동 내역 — 인스타그램 게시물 */
+.ig-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ig-me{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.ig-av{width:60px;height:60px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5,#FEDA75)}
+.ig-av img{width:100%;height:100%;border-radius:50%;border:3px solid #fff;background:#fff;object-fit:cover;display:block;box-sizing:border-box}
+.ig-me b{display:block;font-size:18px;color:#0E1A33}
+.ig-me span{font-size:14px;color:#5B6273}
+.ig-fl{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;background:#0E1A33;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.ig-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ig-it{position:relative;display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#E9ECF2}
+.ig-it img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.ig-it .k{position:absolute;top:10px;right:10px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.ig-it .c{position:absolute;inset:0;background:rgba(14,26,51,.72);color:#fff;padding:16px;font-size:14px;line-height:1.6;display:flex;align-items:flex-end;opacity:0;transition:opacity .2s;overflow:hidden}
+.ig-it:hover .c,.ig-it:focus-visible .c{opacity:1}
+.ig-it:hover img{transform:scale(1.04)}
+.ig-more{align-self:center;height:46px;padding:0 28px;border-radius:999px;border:1px solid #DDE1E8;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#0E1A33;cursor:pointer}
+.ig-sec{display:flex;flex-direction:column;gap:20px}
+@media (max-width:760px){
+  .ig-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ig-av{width:52px;height:52px}.ig-me b{font-size:16px}
+  .ig-it .c{display:none}
+}
