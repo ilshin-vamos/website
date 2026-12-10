@@ -494,3 +494,14 @@ html.pv-open{overflow:hidden}
 .vd.lk .vd-p{background:rgba(255,255,255,.14);color:#EEE95A}
 .mb-gate.in{background:none;padding:24px 8px}.mb-gate.in h3{margin:4px 0 0;font-size:22px;color:#0E1A33}
 @media (max-width:720px){.mb-bar{flex-wrap:wrap}.mb-bar .btn-y{width:100%;justify-content:center}}
+
+/* 본문 위아래 여백 통일 (PC · 태블릿 40/64, 스마트폰 24/40) */
+.pbody,.pbody.text{padding-top:40px;padding-bottom:64px}
+.pbody .page>div[style*="margin:0 auto"]{padding-top:0!important;padding-bottom:0!important}
+.pbody .page>div[style*="margin:0 auto"]>article:last-child,.pbody .stack>article:last-child{padding-bottom:0!important}
+.pbody .bx{padding:0}
+.pbody .notice{padding:0}.pbody .notice p:last-child{margin-bottom:0}
+.pbody .mbr{padding-top:0;padding-bottom:0}
+@media (max-width:760px){
+  .pbody,.pbody.text{padding-top:24px;padding-bottom:40px}
+}
