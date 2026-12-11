@@ -562,3 +562,14 @@ html.pv-open{overflow:hidden}
 @media (max-width:760px){.ig-off{padding:32px 16px}.ig-off p{font-size:14px}}
 .share-toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,12px);background:#0E1A33;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;z-index:200;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center;word-break:break-all}
 .share-toast.on{opacity:1;transform:translate(-50%,0)}
+/* 공유 버튼: 페이지 제목 오른쪽 — 버튼 크기 --fs (PC 40~44px, 스마트폰 36px) */
+.ptitle-in{--fs:40px}.h-intro{--fs:44px}
+.ptitle-in,.h-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+.ptitle-in>span,.h-intro>span{grid-column:1/-1}
+.ptitle-in .share-btn,.h-intro .share-btn{width:var(--fs);height:var(--fs);border-radius:calc(var(--fs) * .24)}
+.ptitle-in .share-btn svg,.h-intro .share-btn svg{width:calc(var(--fs) * .5);height:calc(var(--fs) * .5)}
+.ptitle .share-btn{color:#fff;border-color:rgba(255,255,255,.22)}
+.ptitle .share-btn:hover{background:rgba(255,255,255,.08)}
+.h-intro .share-btn{color:#0E1A33;background:#fff}
+@media (max-width:1100px){.h-intro{--fs:40px}}
+@media (max-width:760px){.h-intro,.ptitle-in{--fs:36px}}
