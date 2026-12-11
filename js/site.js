@@ -70,11 +70,36 @@
       var set = JSON.parse(btn.getAttribute('data-set')), key = box.getAttribute('data-key');
       if (key in set) {
         box.querySelectorAll('.variant').forEach(function (v) { v.hidden = JSON.parse(v.getAttribute('data-state'))[key] !== set[key]; });
+        // 시설: 고른 분류 버튼이 보이게 같은 자리로 넘기고, 사진은 첫 장부터
+        var sx = (btn.closest('.fc-tabs') || {}).scrollLeft || 0;
+        box.querySelectorAll('.variant:not([hidden]) .fc-tabs').forEach(function (t) { t.scrollLeft = sx; var on = t.querySelector('[aria-selected="true"]'); if (on) t.scrollTo({ left: on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' }); });
+        box.querySelectorAll('.variant:not([hidden]) .fc-track').forEach(function (tr) { tr.style.scrollBehavior = 'auto'; tr.scrollLeft = 0; tr.style.scrollBehavior = ''; tr.dispatchEvent(new Event('scroll')); });
       } else {
         var v = btn.closest('.variant'), big = v && v.querySelector('img[style*="16/9"]'), th = btn.querySelector('img');
         if (big && th) { big.src = th.src; big.alt = btn.getAttribute('aria-label') || ''; }
       }
     });
+  });
+
+  // 시설 사진: 손가락으로 좌우로 넘기기 · 화살표 · 아래 작은 사진 누르기 (아래 작은 사진 줄도 좌우로 넘어감)
+  document.querySelectorAll('.fc-gal').forEach(function (g) {
+    var tr = g.querySelector('.fc-track'), n = tr.children.length, cnt = g.querySelector('.fc-count b'), ths = g.querySelectorAll('.fc-th'), cur = -1;
+    var prev = g.querySelector('.fc-nav.prev'), next = g.querySelector('.fc-nav.next'), thBox = g.querySelector('.fc-thumbs');
+    var go = function (i) { i = Math.max(0, Math.min(n - 1, i)); tr.scrollTo({ left: i * tr.clientWidth }); };
+    var mark = function () {
+      var i = tr.clientWidth ? Math.round(tr.scrollLeft / tr.clientWidth) : 0; if (i === cur) return; cur = i;
+      if (cnt) cnt.textContent = i + 1; prev.disabled = i === 0; next.disabled = i === n - 1;
+      ths.forEach(function (t, k) { t.classList.toggle('on', k === i); });
+      var t = ths[i]; if (t && thBox) thBox.scrollTo({ left: t.offsetLeft - (thBox.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
+    };
+    tr.addEventListener('scroll', function () { window.requestAnimationFrame(mark); }, { passive: true });
+    g.addEventListener('click', function (e) { var b = e.target.closest('[data-go],[data-step]'); if (!b) return; go(b.hasAttribute('data-go') ? +b.getAttribute('data-go') : cur + +b.getAttribute('data-step')); });
+    // PC: 마우스로 끌어서 넘기기
+    var down = null;
+    tr.addEventListener('mousedown', function (e) { down = { x: e.clientX, l: tr.scrollLeft }; tr.style.scrollSnapType = 'none'; tr.style.scrollBehavior = 'auto'; e.preventDefault(); });
+    window.addEventListener('mousemove', function (e) { if (down) tr.scrollLeft = down.l - (e.clientX - down.x); });
+    window.addEventListener('mouseup', function (e) { if (!down) return; var dx = e.clientX - down.x, base = Math.round(down.l / tr.clientWidth); down = null; tr.style.scrollSnapType = ''; tr.style.scrollBehavior = ''; go(Math.abs(dx) > 40 ? base + (dx < 0 ? 1 : -1) : base); });
+    mark();
   });
 
   // board search (client-side filter)
