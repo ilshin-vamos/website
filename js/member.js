@@ -60,6 +60,7 @@
       const u = data.user;
       if (!isMember(u)) { await out(); throw new Error('선수·학부모 계정만 로그인할 수 있어요.'); }
       setKeep($('#mbr-keep').checked); $('#mbr-pw').value = ''; $('#mbr-pw').type = 'password'; show(u);
+      { const nx = new URLSearchParams(location.search).get('next') || ''; if (/^\/[a-z0-9\/-]*$/i.test(nx) && !nx.startsWith('//')) { location.href = nx; return; } }   // 로그인하라고 보낸 화면으로 돌아간다
     } catch (x) { err.textContent = x.message || '잠시 후 다시 해 주세요.'; err.hidden = false; }
     finally { btn.disabled = false; btn.textContent = '로그인'; }
   });

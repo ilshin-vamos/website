@@ -1,6 +1,23 @@
 /* 2027 축구 특기자 대학 입시 — 목록·비교표·대학별 상세 (데이터: /data/adm-2027.json) */
 (function(){
-fetch("/data/adm-2027.json").then(r=>r.json()).then(FN_DATA=>{
+/* 로그인하지 않으면 서울 지역 대학만 (공개 자료 /data/adm-2027.json에는 서울만 있다).
+   선수·학부모 회원(또는 임직원)으로 로그인하면 서버(intranet-api 'site.adm')에서 전국 자료를 받는다. */
+const API="https://llakpweltuiznbmjbtem.supabase.co/functions/v1/intranet-api",KEY="sb_publishable_Xe4qLErIEcyQ2W5NCW_36Q_oNgyH7Xx";
+const LOGIN="/login?next="+encodeURIComponent(location.pathname);
+function session(){
+  const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  if(LS("iv_keep")==="0"&&!document.cookie.split("; ").some(c=>c.indexOf("iv_alive=")===0))return Promise.resolve(null);
+  let s;try{s=JSON.parse(LS("iv-auth")||"null")}catch(e){s=null}
+  if(!s||!s.access_token)return Promise.resolve(null);
+  if(s.expires_at&&s.expires_at*1000>Date.now()+60000)return Promise.resolve(s.access_token);
+  if(!s.refresh_token)return Promise.resolve(null);
+  return fetch(API.replace("/functions/v1/intranet-api","/auth/v1/token?grant_type=refresh_token"),{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify({refresh_token:s.refresh_token})})
+    .then(r=>r.ok?r.json():null).then(n=>{if(!n||!n.access_token)return null;if(!n.expires_at)n.expires_at=Math.floor(Date.now()/1000)+(n.expires_in||3600);try{localStorage.setItem("iv-auth",JSON.stringify(n))}catch(e){}return n.access_token}).catch(()=>null);
+}
+const fullData=()=>session().then(tk=>!tk?null:fetch(API,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY,Authorization:"Bearer "+tk},body:JSON.stringify({action:"site.adm",year:2027})})
+  .then(r=>r.ok?r.json():null).then(d=>d&&Array.isArray(d.items)&&d.items.length?d.items:null)).catch(()=>null);
+Promise.all([fetch("/data/adm-2027.json").then(r=>r.json()),fullData()]).then(([PUB,ALL])=>{
+const FN_DATA=ALL||PUB,LOCKED=!ALL;
 const REGIONS=["서울","경기·인천","강원","충청","호남","영남"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -90,7 +107,7 @@ function renderList(onlyRes){   // onlyRes (typing in the search box): redraw th
   const res=L.length?(state.view==="table"?table:`<div class="fn-grid">${cards}</div>`):`<p class="fn-empty">조건에 맞는 대학이 없습니다. 필터를 줄여 보세요.</p>`;
   if(onlyRes&&$("#fn-q")&&$("#fn-res")){$("#fn-count").textContent=`${L.length}개 대학 · 축구 ${n}명`;$("#fn-res").innerHTML=res;return;}
   $("#fn-main").innerHTML=`<div class="fn-bar">
-    ${chipRow("권역","region",["전체",...REGIONS])}
+    ${LOCKED?`<div class="fn-row"><span class="fn-label">권역</span>${["전체","서울"].map(o=>`<button type="button" class="fn-chip" data-k="region" data-v="${o}" aria-pressed="${state.region===o}">${o}</button>`).join("")}${REGIONS.slice(1).map(o=>`<a class="fn-chip fn-lockchip" href="${LOGIN}" title="로그인하면 볼 수 있어요">🔒 ${esc(o)}</a>`).join("")}</div>`:chipRow("권역","region",["전체",...REGIONS])}
     ${chipRow("학교","type",["전체","4년제","전문대"])}
     ${chipRow("선발","gender",["전체","남자","여자"])}
     <div class="fn-row"><button type="button" class="fn-chip" id="fn-ged" aria-pressed="${state.ged}">검정고시 지원 가능만</button>
@@ -98,6 +115,7 @@ function renderList(onlyRes){   // onlyRes (typing in the search box): redraw th
       <select class="fn-select" id="fn-sort" aria-label="정렬"><option value="region">권역순</option><option value="quota">모집인원 많은 순</option><option value="name">가나다순</option></select>
       <button type="button" class="fn-chip" id="fn-view" aria-pressed="${state.view==="table"}">${state.view==="table"?"카드로 보기":"비교표로 보기"}</button></div>
     <div class="fn-count" id="fn-count">${L.length}개 대학 · 축구 ${n}명</div></div>
+    ${LOCKED?`<div class="fn-lock"><div><b>🔒 지금은 서울 지역 대학만 보여요</b><span>일신FC 선수·학부모로 로그인하면 경기·인천, 강원, 충청, 호남, 영남까지 전국 모든 대학의 입시 자료를 볼 수 있어요.</span></div><a class="fn-lockbtn" href="${LOGIN}">로그인하고 전체 보기</a></div>`:""}
     <div style="margin-top:14px" id="fn-res">${res}</div>`;
   $("#fn-sort").value=state.sort;
   document.querySelectorAll(".fn-chip[data-k]").forEach(b=>b.onclick=()=>{state[b.dataset.k]=b.dataset.v;renderList();});
