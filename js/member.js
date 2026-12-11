@@ -10,12 +10,15 @@
   const clean = s => String(s || '').trim().replace(/\s+/g, ' ');
   const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
   const memberEmail = async (type, relation, player) => `${await sha(`member|${type}|${relation}|${clean(player)}`)}@member.ilshin-vamos.co.kr`;
+  // 관리자: 인트라넷과 같은 이름 · 비밀번호로 로그인한다 (로그인 주소는 인트라넷 js/sb.js와 같은 규칙: 직책 + 이름)
+  const ADMIN_ROLE = { '홍두기': '사무장', '홍필기': '대표', '안수지': '주무' };
+  const staffEmail = async (role, name) => `${await sha(`staff|${role}|${clean(name)}`)}@staff.ilshin-vamos.co.kr`;
   const $ = s => root.querySelector(s);
   const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
   const alive = () => document.cookie.split('; ').some(c => c.startsWith('iv_alive='));
   const setKeep = keep => { LS('iv_keep', keep ? '1' : '0'); document.cookie = `iv_alive=1; path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
-  const isMember = u => !!u && (u.app_metadata || {}).kind === 'member';
-  const nameOf = u => (u.app_metadata || {}).name || '';
+  const isMember = u => { const m = (u && u.app_metadata) || {}; return m.kind === 'member' || (m.kind === 'staff' && !!ADMIN_ROLE[m.name] && ADMIN_ROLE[m.name] === m.role); };
+  const nameOf = u => { const m = u.app_metadata || {}; return m.kind === 'staff' ? `${m.name || ''} · ${m.role || '관리자'}` : m.name || ''; };
 
   const show = u => {
     $('#mbr-form').hidden = !!u; $('#mbr-in').hidden = !u;
@@ -45,20 +48,27 @@
     g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
   }));
   const picked = name => { const b = root.querySelector(`.mbr-pick[data-name="${name}"] [aria-pressed="true"]`); return b ? b.textContent.trim() : ''; };
+  // 관리자를 고르면 관계 칸을 숨기고 '이름'으로 바꾼다
+  const mode = () => { const adm = picked('type') === '관리자';
+    $('#mbr-rel').style.display = adm ? 'none' : ''; $('#mbr-who').textContent = adm ? '이름' : '선수 이름'; $('#mbr-whos').textContent = adm ? '인트라넷과 같은 이름' : '한국어 또는 영어';
+    $('#mbr-n3').textContent = adm ? '2' : '3'; $('#mbr-n4').textContent = adm ? '3' : '4'; $('#mbr-pw').setAttribute('placeholder', adm ? '인트라넷 비밀번호' : ''); };
+  root.querySelector('.mbr-pick[data-name="type"]').addEventListener('click', () => setTimeout(mode));
 
   $('#mbr-form').addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('#mbr-err'); err.hidden = true;
-    const type = picked('type'), relation = picked('relation'), player = $('#mbr-player').value.trim(), pw = $('#mbr-pw').value;
-    const bad = !type ? '선수인지 유아인지 골라 주세요.' : !relation ? '관계를 골라 주세요.' : !/^[가-힣A-Za-z ]{2,30}$/.test(player) ? '선수 이름은 한국어 또는 영어로 적어 주세요.' : pw.length < 8 ? '비밀번호를 확인해 주세요.' : '';
+    const type = picked('type'), relation = picked('relation'), player = $('#mbr-player').value.trim(), pw = $('#mbr-pw').value, adm = type === '관리자';
+    const bad = !type ? '선수 · 유아 · 관리자 중에서 골라 주세요.' : adm ? (!player ? '이름을 적어 주세요.' : !ADMIN_ROLE[clean(player)] ? '홈페이지 관리자로 등록된 이름이 아니에요.' : !pw ? '비밀번호를 적어 주세요.' : '')
+      : !relation ? '관계를 골라 주세요.' : !/^[가-힣A-Za-z ]{2,30}$/.test(player) ? '선수 이름은 한국어 또는 영어로 적어 주세요.' : pw.length < 8 ? '비밀번호를 확인해 주세요.' : '';
     if (bad) { err.textContent = bad; err.hidden = false; return; }
     const btn = $('#mbr-go'); btn.disabled = true; btn.textContent = '확인하는 중…';
     try {
       try { await auth.signOut({ scope: 'local' }); } catch (x) {}
-      const { data, error } = await auth.signInWithPassword({ email: await memberEmail(type, relation, player), password: pw });
-      if (error) throw new Error(error.status === 429 ? '여러 번 틀려서 잠시 잠겼어요. 조금 뒤에 다시 해 주세요.' : '구분, 관계, 선수 이름, 비밀번호를 다시 확인해 주세요.');
+      const email = adm ? await staffEmail(ADMIN_ROLE[clean(player)], player) : await memberEmail(type, relation, player);
+      const { data, error } = await auth.signInWithPassword({ email, password: pw });
+      if (error) throw new Error(error.status === 429 ? '여러 번 틀려서 잠시 잠겼어요. 조금 뒤에 다시 해 주세요.' : adm ? '이름과 비밀번호를 다시 확인해 주세요. (인트라넷 비밀번호와 같아요)' : '구분, 관계, 선수 이름, 비밀번호를 다시 확인해 주세요.');
       const u = data.user;
-      if (!isMember(u)) { await out(); throw new Error('선수·학부모 계정만 로그인할 수 있어요.'); }
+      if (!isMember(u)) { await out(); throw new Error('선수·학부모 계정이나 홈페이지 관리자만 로그인할 수 있어요.'); }
       setKeep($('#mbr-keep').checked); $('#mbr-pw').value = ''; $('#mbr-pw').type = 'password'; show(u);
       { const nx = new URLSearchParams(location.search).get('next') || ''; if (/^\/[a-z0-9\/-]*$/i.test(nx) && !nx.startsWith('//')) { location.href = nx; return; } }   // 로그인하라고 보낸 화면으로 돌아간다
     } catch (x) { err.textContent = x.message || '잠시 후 다시 해 주세요.'; err.hidden = false; }
