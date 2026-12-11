@@ -573,3 +573,23 @@ html.pv-open{overflow:hidden}
 .h-intro .share-btn{color:#0E1A33;background:#fff}
 @media (max-width:1100px){.h-intro{--fs:40px}}
 @media (max-width:760px){.h-intro,.ptitle-in{--fs:36px}}
+/* 시설: 분류 버튼 · 사진 좌우로 넘기기 */
+.fc-tabs{display:flex;flex-wrap:nowrap;justify-content:safe center;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px}
+.fc-tabs::-webkit-scrollbar{display:none}
+.fc-tabs button{flex:none;white-space:nowrap;scroll-snap-align:center}
+.fc-gal{display:flex;flex-direction:column;gap:10px}
+.fc-main{position:relative}
+.fc-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.fc-track::-webkit-scrollbar{display:none}
+.fc-track img{flex:0 0 100%;width:100%;aspect-ratio:16/9;object-fit:cover;display:block;scroll-snap-align:center;scroll-snap-stop:always;user-select:none;-webkit-user-drag:none}
+.fc-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#0E1A33;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.fc-nav.prev{left:14px}.fc-nav.next{right:14px}.fc-nav[disabled]{opacity:0;pointer-events:none}
+.fc-count{position:absolute;right:14px;bottom:14px;background:rgba(14,26,51,.78);color:#fff;font-size:13px;padding:5px 12px;border-radius:999px}
+.fc-count b{font-weight:700}
+.fc-thumbs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0}
+.fc-thumbs::-webkit-scrollbar{display:none}
+.fc-th{flex:0 0 calc((100% - 40px) / 6);padding:0;border:0;background:none;cursor:pointer;scroll-snap-align:start;opacity:.55;transition:opacity .15s;outline:2px solid transparent;outline-offset:-2px}
+.fc-th img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.fc-th.on{opacity:1;outline-color:#EE3A43}
+@media (max-width:760px){.fc-th{flex-basis:calc((100% - 16px) / 3.4)}.fc-nav{width:36px;height:36px}.fc-nav.prev{left:8px}.fc-nav.next{right:8px}.fc-count{right:10px;bottom:10px;font-size:12px}}
+@media (hover:none){.fc-nav{display:none}}
