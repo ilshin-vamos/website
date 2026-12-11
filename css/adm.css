@@ -94,3 +94,8 @@
 
 .fn-adm h2.fn-title{font-size:clamp(1.4rem,3.4vw,1.9rem);line-height:1.3;margin:4px 0 8px;font-weight:900;color:#0E1A33}
 .fn-chip{min-height:34px}
+/* 로그인하지 않았을 때: 서울 지역만 */
+.fn-lock{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#FFF7F7;border:1px solid #F3C5C8;border-radius:12px;padding:14px 16px}
+.fn-lock>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 280px}.fn-lock b{font-size:15px;color:#0E1A33}.fn-lock span{font-size:13.5px;color:#5B6275;line-height:1.6}
+.fn-lockbtn{flex:none;display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:10px;background:#0E1A33;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.fn-lockchip{color:#9AA3B8;text-decoration:none;border-style:dashed}
