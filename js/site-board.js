@@ -98,7 +98,7 @@
         if (m) body = '<span class="if-lg">' + esc(m[1]) + ' · ' + m[4].slice(0, 4) + '.' + m[4].slice(4, 6) + '.' + m[4].slice(6) + '</span><div class="if-vs"><b>' + esc(m[2]) + '</b><i>VS</i><b>' + esc(m[3]) + '</b></div>';
         return '<button type="button" class="bx-it if k' + k + '" data-cat="' + cat(p) + '" data-id="' + esc(p.id) + '">' + (p.thumb ? '<div class="if-im"><img src="' + esc(p.thumb) + '" alt="" loading="lazy">' + (/youtube|ytimg/.test(p.thumb) ? '<span class="vd-p sm">' + PLAY + '</span>' : '') + '</div>' : '') + '<div class="if-b"><span class="if-k k' + k + '">' + esc(p.cat) + '</span>' + body + meta(p) + '</div></button>';
       };
-      return head('축구 정보', L.length, '선수와 학부모님께 도움이 되는 축구 지식, 볼 만한 프로 경기, 홈페이지 사용법을 모았어요.', [['all', '전체', L.length]].concat(C.map(function (c) { return [c, c, cnt(L, function (p) { return cat(p) === c; })]; }))) +
+      return head('축구 정보', L.length, '선수와 학부모님께 도움이 되는 축구 지식과 볼 만한 프로 경기를 모았어요.', [['all', '전체', L.length]].concat(C.map(function (c) { return [c, c, cnt(L, function (p) { return cat(p) === c; })]; }).filter(function (x) { return x[2] > 0; }))) +
         (best ? '<button type="button" class="bx-it if-top" data-cat="' + cat(best) + '" data-id="' + esc(best.id) + '"><div><span class="if-lab">가장 많이 본 글</span><span class="if-k">' + esc(best.cat) + '</span><h3>' + esc(best.title) + '</h3>' + meta(best) + '<span class="if-more">읽어 보기 ' + ARROW + '</span></div>' + (best.thumb ? '<img class="if-tim" src="' + esc(best.thumb) + '" alt="" loading="lazy">' : '') + '</button>' : '') +
         '<div class="if-grid">' + rest.map(card).join('') + '</div>';
     },
