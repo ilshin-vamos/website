@@ -593,3 +593,5 @@ html.pv-open{overflow:hidden}
 .fc-th.on{opacity:1;outline-color:#EE3A43}
 @media (max-width:760px){.fc-th{flex-basis:calc((100% - 16px) / 3.4)}.fc-nav{width:36px;height:36px}.fc-nav.prev{left:8px}.fc-nav.next{right:8px}.fc-count{right:10px;bottom:10px;font-size:12px}}
 @media (hover:none){.fc-nav{display:none}}
+/* 인트라넷에서 고친 글의 꾸밈 (js/site-text.js) */
+.tx-b{color:#0E1A33;font-weight:700}.tx-r{color:#D02A33;font-weight:700}
