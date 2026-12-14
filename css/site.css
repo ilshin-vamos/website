@@ -595,3 +595,23 @@ html.pv-open{overflow:hidden}
 @media (hover:none){.fc-nav{display:none}}
 /* 인트라넷에서 고친 글의 꾸밈 (js/site-text.js) */
 .tx-b{color:#0E1A33;font-weight:700}.tx-r{color:#D02A33;font-weight:700}
+
+/* 진학 결과 (js/site-jinhak.js) — 줄을 누르면 팀·학교 목록 창 */
+.jh-list{display:flex;flex-direction:column}
+.jh-row{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:14px 0;border:0;border-top:1px solid #E3E6EC;background:none;text-align:left;cursor:pointer;font-family:inherit}
+.jh-row .jh-t{font-size:15px;color:#0E1A33;font-weight:500}
+.jh-row .jh-d{font-size:13px;color:#6B7280;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.jh-row .jh-go{font-size:20px;line-height:1;color:#9AA1AE}
+.jh-row:hover .jh-t{color:#D02A33;text-decoration:underline;text-underline-offset:3px}
+.jh-empty{margin:0;padding:14px 0;border-top:1px solid #E3E6EC;font-size:14px;color:#6B7280}
+.modal.jh-pop{position:relative;background:#fff;border-radius:18px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:26px 26px 24px;font-family:'Noto Sans KR',sans-serif;color:#0E1A33}
+.jh-pop .jh-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:#F1F3F7;color:#0E1A33;font-size:22px;line-height:1;cursor:pointer}
+.jh-pop .jh-eb{display:block;font-size:12px;font-weight:700;color:#D02A33;letter-spacing:.5px;margin-bottom:6px}
+.jh-pop h3{margin:0 44px 6px 0;font-size:19px;font-weight:900;line-height:1.45}
+.jh-pop .jh-sum{margin:0 0 16px;font-size:13px;color:#6B7280}
+.jh-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jh-items li{display:flex;align-items:center;gap:10px;background:#F4F5F8;border-radius:12px;padding:12px 14px;min-width:0}
+.jh-items .jh-area{flex:none;font-size:12px;font-weight:700;color:#fff;background:#0E1A33;border-radius:6px;padding:2px 7px}
+.jh-items strong{flex:1;min-width:0;font-size:15px;font-weight:700;word-break:keep-all}
+.jh-items .jh-n{flex:none;font-size:14px;font-weight:700;color:#D02A33}
+@media(max-width:560px){.modal.jh-pop{padding:22px 18px 18px}.jh-items{grid-template-columns:1fr}}
