@@ -7,7 +7,7 @@
   const API = 'https://llakpweltuiznbmjbtem.supabase.co/functions/v1/intranet-api';
   const KEY = 'sb_publishable_Xe4qLErIEcyQ2W5NCW_36Q_oNgyH7Xx';
   const SEL = 'h2,h3,h4,p,ul,ol,.ph-eb,.t,section>span,[data-tx]';
-  const SKIP = '.join-cta,nav,.ptitle,figure,table,[data-board],.bd,.pv';
+  const SKIP = '.join-cta,nav,.ptitle,figure,table,[data-board],[data-jinhak],.bd,.pv';
   const RED = /D02A33|D8323B|E8343F|color:\s*red/i;
   const T = window.IXtext = {
     cands(root) {
