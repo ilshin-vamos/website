@@ -615,3 +615,16 @@ html.pv-open{overflow:hidden}
 .jh-items strong{flex:1;min-width:0;font-size:15px;font-weight:700;word-break:keep-all}
 .jh-items .jh-n{flex:none;font-size:14px;font-weight:700;color:#D02A33}
 @media(max-width:560px){.modal.jh-pop{padding:22px 18px 18px}.jh-items{grid-template-columns:1fr}}
+
+/* 회원 전용 영상: 주요 장면(스탬프) */
+.vs-h{margin:18px 0 8px;font-size:16px}
+.vs{margin:12px 0 22px;border:1px solid #E3E8F1;border-radius:14px;padding:14px 16px;background:#F8FAFD}
+.vs-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.vs-hd b{font-size:15.5px;color:#0E1A33}.vs-hd span{font-size:12.5px;color:#6B7487}
+.vs-fs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}.vs-sep{width:1px;height:18px;background:#D7DCE6;margin:0 2px}
+.vs-f{height:30px;padding:0 12px;border-radius:999px;border:1px solid #D7DCE6;background:#fff;font:600 12.5px/1 inherit;color:#3A4358;cursor:pointer}.vs-f.on{background:#0E1A33;border-color:#0E1A33;color:#fff}
+.vs-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.vs-l li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #E6EAF2;border-radius:10px;padding:9px 11px}.vs-l li[hidden]{display:none}
+.vs-t{flex:none;min-width:72px;height:32px;border:0;border-radius:8px;background:#0E1A33;color:#fff;font:700 13.5px/1 inherit;font-variant-numeric:tabular-nums;cursor:pointer}.vs-t:hover{background:#F2B705;color:#0E1A33}
+.vs-b{flex:1;min-width:0}.vs-b p{margin:4px 0 6px;font-size:14px;line-height:1.5}
+.vs-g{display:flex;flex-wrap:wrap;gap:5px}.vs-g i{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.vs-g .g-sc{background:#E7F6EC;color:#1E7A3C}.vs-g .g-pos{background:#FFF3C4;color:#7A5A00}.vs-g .g-pl{background:#E8EFFF;color:#1F4FB8}
