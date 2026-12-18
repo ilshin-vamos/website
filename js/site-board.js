@@ -145,10 +145,39 @@
       else if (b.t === 'h') h += '<h3>' + esc(b.v) + '</h3>';
       else if (b.t === 'li') { if (!ul) { h += '<ul>'; ul = true; } h += '<li>' + esc(b.v) + '</li>'; }
       else if (b.t === 'img') h += '<figure><img src="' + esc(b.src) + '" alt="" loading="lazy"></figure>';
-      else if (b.t === 'yt') h += '<div class="pv-yt" data-yt="' + esc(b.id) + '"><img src="' + ytThumb(b.id) + '" alt="" loading="lazy"><span class="vd-p">' + PLAY + '</span></div>';
+      else if (b.t === 'yt') h += (b.v ? '<h3 class="vs-h">' + esc(b.v) + '</h3>' : '') + '<div class="pv-yt" data-yt="' + esc(b.id) + '"><img src="' + ytThumb(b.id) + '" alt="" loading="lazy"><span class="vd-p">' + PLAY + '</span></div>' + stampHtml(b);
     });
     if (ul) h += '</ul>';
     return h;
+  }
+  /* ---------- 회원 전용 영상의 스탬프 (인트라넷 영상 관리에서 찍은 장면) — 누르면 그 장면부터 재생 ---------- */
+  var SCN = ['득점', '실점', '슈팅', '세트피스', '빌드업', '압박', '공격 전환', '수비 전환', '1대1', '크로스', '칭찬', '고칠 점'];
+  var POSN = ['GK', 'CB', 'LCB', 'RCB', 'LB', 'RB', 'LWB', 'RWB', 'CDM', 'CM', 'CAM', 'LM', 'RM', 'LW', 'RW', 'CF', 'ST'];
+  function mmss(t) { t = Math.max(0, Math.floor(t || 0)); var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = t % 60; return (h ? h + ':' + (m < 10 ? '0' : '') + m : m) + ':' + (x < 10 ? '0' : '') + x; }
+  function stampHtml(b) {
+    var L = (b.st || []).slice().sort(function (a, c) { return a.t - c.t; }); if (!L.length) return '';
+    var sc = SCN.filter(function (x) { return L.some(function (s) { return (s.sc || []).indexOf(x) >= 0; }); });
+    var ps = POSN.filter(function (x) { return L.some(function (s) { return (s.pos || []).indexOf(x) >= 0; }); });
+    var chip = function (k, v, t) { return '<button type="button" class="vs-f' + (k === 'all' ? ' on' : '') + '" data-vf="' + k + ':' + esc(v) + '">' + esc(t || v) + '</button>'; };
+    return '<section class="vs" data-vid="' + esc(b.id) + '"><div class="vs-hd"><b>📍 주요 장면 ' + L.length + '</b><span>누르면 그 장면부터 재생돼요</span></div>' +
+      (sc.length + ps.length > 1 ? '<div class="vs-fs">' + chip('all', '', '전체') + sc.map(function (x) { return chip('sc', x); }).join('') + (ps.length ? '<i class="vs-sep"></i>' + ps.map(function (x) { return chip('pos', x); }).join('') : '') + '</div>' : '') +
+      '<ol class="vs-l">' + L.map(function (s) {
+        return '<li data-sc="' + esc((s.sc || []).join(',')) + '" data-pos="' + esc((s.pos || []).join(',')) + '"><button type="button" class="vs-t" data-seek="' + (+s.t || 0) + '">▶ ' + mmss(s.t) + '</button><div class="vs-b">' + (s.note ? '<p>' + esc(s.note) + '</p>' : '') +
+          '<div class="vs-g">' + (s.sc || []).map(function (x) { return '<i class="g-sc">' + esc(x) + '</i>'; }).join('') + (s.pos || []).map(function (x) { return '<i class="g-pos">' + esc(x) + '</i>'; }).join('') + (s.pl || []).map(function (x) { return '<i class="g-pl">' + esc(x.n) + '</i>'; }).join('') + '</div></div></li>';
+      }).join('') + '</ol></section>';
+  }
+  function playAt(id, t) {
+    var sec = dlg && dlg.querySelector('.vs[data-vid="' + id + '"]'), box = sec && sec.previousElementSibling; if (!box) return;
+    var src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&start=' + Math.floor(t || 0);
+    var fr = box.querySelector('iframe'); if (fr) fr.src = src; else box.outerHTML = '<div class="pv-yt on"><iframe src="' + src + '" title="영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
+    var nb = sec.previousElementSibling; if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    watched(id);
+  }
+  // 시청 기록: 회원이 영상을 열면 서버에 한 번 알린다 (임직원만 인트라넷에서 본다)
+  var CUR = null, SENT = {};
+  function watched(id) {
+    if (KIND !== 'member' || !CUR || CUR.locked || SENT[CUR.id + '|' + id]) return; SENT[CUR.id + '|' + id] = 1; var pid = CUR.id;
+    session().then(function (tk) { if (tk) return call({ action: 'site.watch', board: BOARD, post: pid, vid: id }, tk); }).catch(function () { });
   }
   var dlg = null;
   var LOCK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -157,7 +186,10 @@
     return '<div class="mb-gate in"><span class="mb-lock">' + LOCK + '</span><h3>회원 전용 영상' + (p.n > 1 ? ' ' + p.n + '개' : '') + '</h3><p>경기 전체 영상은 일신축구센터 선수·학부모 회원만 볼 수 있어요.<br>사무실에서 받은 계정으로 로그인해 주세요.</p><a class="btn-y" data-login href="' + loginUrl() + '">회원 로그인</a></div>';
   }
   function openPost(p, push) {
-    if (!dlg) { dlg = document.createElement('div'); dlg.className = 'pv'; dlg.hidden = true; document.body.appendChild(dlg); dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-x]')) closePost(); var y = e.target.closest('[data-yt]'); if (y) y.outerHTML = '<div class="pv-yt on"><iframe src="https://www.youtube-nocookie.com/embed/' + y.getAttribute('data-yt') + '?autoplay=1&rel=0" title="영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'; }); }
+    if (!dlg) { dlg = document.createElement('div'); dlg.className = 'pv'; dlg.hidden = true; document.body.appendChild(dlg); dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-x]')) closePost(); var sk = e.target.closest('[data-seek]'); if (sk) { playAt(sk.closest('.vs').getAttribute('data-vid'), +sk.getAttribute('data-seek')); return; }
+      var vf = e.target.closest('[data-vf]'); if (vf) { var sec = vf.closest('.vs'), kv = vf.getAttribute('data-vf').split(':'), all = kv[0] === 'all' || vf.classList.contains('on'); sec.querySelectorAll('[data-vf]').forEach(function (x) { x.classList.toggle('on', all ? x.getAttribute('data-vf') === 'all:' : x === vf); }); sec.querySelectorAll('.vs-l li').forEach(function (li) { li.hidden = !all && (li.getAttribute('data-' + kv[0]) || '').split(',').indexOf(kv[1]) < 0; }); return; }
+      var y = e.target.closest('[data-yt]'); if (y) { var yid = y.getAttribute('data-yt'); y.outerHTML = '<div class="pv-yt on"><iframe src="https://www.youtube-nocookie.com/embed/' + yid + '?autoplay=1&rel=0" title="영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'; watched(yid); } }); }
+    CUR = p;
     var tag = (p.tags || [])[0] || p.cat || p.kind || p.ym || '';
     dlg.innerHTML = '<article class="pv-box" role="dialog" aria-modal="true" aria-label="' + esc(p.title) + '"><header class="pv-h"><div>' + (tag ? '<span class="pv-tag">' + esc(tag) + '</span>' : '') + '<h2>' + esc(p.title) + '</h2>' + meta(p) + '</div><button type="button" class="pv-x" data-x aria-label="닫기">' + X + '</button></header><div class="pv-body">' + (p.locked ? lockHtml(p) : bodyHtml(p)) + '</div></article>';
     dlg.hidden = false; document.documentElement.classList.add('pv-open');
