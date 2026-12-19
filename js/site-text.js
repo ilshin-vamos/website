@@ -56,6 +56,7 @@
     }
   };
   if (window.IX_TEXT_NO_AUTO) return;   // 인트라넷 미리보기에서는 직접 부른다
+  if ((document.documentElement.lang || 'ko') !== 'ko') return;   // 외국어 페이지는 미리 번역한 글 그대로
   const page = location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/\/index$/, '') || 'index';
   const root = document.querySelector('.pbody');
   if (!root) return;

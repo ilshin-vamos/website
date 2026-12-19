@@ -36,7 +36,7 @@
      열기 = 패키지를 정하지 않은 intent:// — 안드로이드가 설치된 일신축구센터 앱(WebAPK)으로 연다. 앱이 안 열리고 크롬에서 그대로 열리면(?open=app) 홈 화면 아이콘 안내 */
   let installed = false;
   const OPEN_LABEL = '📲 앱으로 열기';
-  const markInstalled = () => { installed = true; document.querySelectorAll('[data-install]').forEach(b => { if (/앱 설치/.test(b.textContent) && !b.querySelector('b')) b.textContent = OPEN_LABEL; const t = b.querySelector('b'); if (t && /설치/.test(t.textContent)) t.textContent = '앱으로 열기'; }); };
+  const markInstalled = () => { installed = true; document.querySelectorAll('[data-install]').forEach(b => { if (/앱 설치|Install app|インストール|安装应用/.test(b.textContent) && !b.querySelector('b')) b.textContent = OPEN_LABEL; const t = b.querySelector('b'); if (t && /설치|Install|インストール|安装/.test(t.textContent)) t.textContent = '앱으로 열기'; }); };
   const unmark = () => { installed = false; document.querySelectorAll('[data-install]').forEach(b => { if (b.textContent === OPEN_LABEL) b.textContent = '📲 앱 설치'; const t = b.querySelector('b'); if (t && t.textContent === '앱으로 열기') t.textContent = '앱 설치'; }); };
   const checkInstalled = async () => {
     if (isStandalone() || !(isChromeAnd || isDesk || isIOSSafari)) return false;

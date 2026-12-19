@@ -140,3 +140,13 @@
     });
   });
 })();
+
+/* 언어 바꾸기 메뉴 */
+(function () {
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.lang-btn'), m;
+    document.querySelectorAll('.lang-m').forEach(function (x) { if (!b || x !== b.nextElementSibling) { x.hidden = true; if (x.previousElementSibling) x.previousElementSibling.setAttribute('aria-expanded', 'false'); } });
+    if (b) { m = b.nextElementSibling; m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.lang-m').forEach(function (x) { x.hidden = true; }); });
+})();
