@@ -628,3 +628,16 @@ html.pv-open{overflow:hidden}
 .vs-b{flex:1;min-width:0}.vs-b p{margin:4px 0 6px;font-size:14px;line-height:1.5}
 .vs-g{display:flex;flex-wrap:wrap;gap:5px}.vs-g i{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
 .vs-g .g-sc{background:#E7F6EC;color:#1E7A3C}.vs-g .g-pos{background:#FFF3C4;color:#7A5A00}.vs-g .g-pl{background:#E8EFFF;color:#1F4FB8}
+
+/* 언어 바꾸기 */
+.lang{position:relative}
+.lang-btn{cursor:pointer;background:#fff;font:inherit;font-size:14px;font-weight:700;color:inherit}
+.lang-btn span{min-width:22px}
+.lang-m{position:absolute;right:0;top:calc(100% + 6px);min-width:150px;background:#fff;border:1px solid #E6E8EE;border-radius:14px;box-shadow:0 10px 30px rgba(14,26,51,.14);padding:6px;z-index:60;display:flex;flex-direction:column}
+.lang-m[hidden]{display:none}
+.lang-m a{display:block;padding:10px 12px;border-radius:9px;text-decoration:none;color:#141414;font-size:15px;font-weight:600}
+.lang-m a:hover{background:#F3F5FA}.lang-m a[aria-current]{background:#0E1A33;color:#fff}
+html[lang=ja] body{font-family:'Noto Sans JP','Noto Sans KR',system-ui,sans-serif}
+html[lang=zh-Hans] body{font-family:'Noto Sans SC','Noto Sans KR',system-ui,sans-serif}
+@media (max-width:600px){.lang-btn{padding:0 10px}.lang-btn span{font-size:13px}}
+html[lang=ja] *,html[lang=zh-Hans] *{word-break:normal!important;line-break:strict}html[lang=en] *{word-break:normal!important;overflow-wrap:break-word}
