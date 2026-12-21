@@ -813,8 +813,9 @@
 #mg .gc-gd{display:inline-grid;border:2px solid #444;vertical-align:middle}#mg .gc-gd>span{display:flex}#mg .gc-gd i{font-style:normal;width:26px;height:24px;line-height:22px;text-align:center;border:1px solid #777;font-size:14px}#mg .gc-gd i.sh{background:#d4d4d4}
 #mg .gc-opts:has(.gc-gd){display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 /* 홈페이지 안에 넣기 */
-#mg{background:transparent;border-radius:0;padding:8px 0 40px}
-#mg .wrap{max-width:720px;padding:0 4px 40px}
+#mg{background:transparent;border-radius:0;padding:8px 0 8px}
+@media (max-width:760px){#mg{padding-bottom:14px}}
+#mg .wrap{max-width:720px;padding:0 4px}
 #mg .mgwho{font-size:13px;color:var(--sub);font-weight:700;background:var(--acc-l);border-radius:99px;padding:5px 10px}
 /* 색: 홈페이지 남색에 맞춘다 */
 #mg{--acc:#1B2B52;--acc-d:#0E1A33;--acc-l:#EAEEF6}
