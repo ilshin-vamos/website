@@ -821,3 +821,45 @@
 #mg{--acc:#1B2B52;--acc-d:#0E1A33;--acc-l:#EAEEF6}
 #mg .top{background:#fff}
 #mg .subj{border:1px solid #E3E6EC}#mg .card{border:1px solid #E3E6EC}
+
+/* 공부 독려 링크 (임직원) */
+#mg .ndg-btn{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border:1px solid #F2B705;background:#FFF6D6;color:#7A5B00;border-radius:999px;font:800 13.5px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap}
+#mg .ndg-btn:hover{background:#FFEDB0}
+#mg .top .ndg-btn{margin-left:auto}
+#mg .top .mgwho + .ndg-btn{margin-left:0}
+#mg .top:has(.ndg-btn) .back + .mgwho{margin-left:auto}
+#mg .ndg-bg{position:fixed;inset:0;z-index:200;background:rgba(14,26,51,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#mg .ndg{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:18px 18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+#mg .ndg-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#mg .ndg-h b{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:900}
+#mg .ndg-x{border:0;background:none;font-size:18px;color:var(--sub);cursor:pointer;padding:4px 6px}
+#mg .ndg-f{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+#mg .ndg-l{font-size:14px;font-weight:800}
+#mg .ndg-l small{font-weight:500;color:var(--sub);margin-left:4px}
+#mg .ndg-where{background:var(--acc-l);color:var(--acc-d);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:700;line-height:1.5;word-break:keep-all}
+#mg .ndg-pick{display:flex;gap:6px}
+#mg .ndg-pick button{flex:1;min-height:40px;border:1px solid #D7DBE5;border-radius:10px;background:#fff;font:600 14.5px 'Noto Sans KR',sans-serif;cursor:pointer;color:var(--ink)}
+#mg .ndg-pick button[aria-pressed="true"]{background:var(--acc-d);border-color:var(--acc-d);color:#fff}
+#mg .ndg-due{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#mg .ndg-due input{height:40px;border:1px solid #D7DBE5;border-radius:10px;padding:0 10px;font:500 15px 'Noto Sans KR',sans-serif}
+#mg .ndg-q{display:flex;gap:4px}
+#mg .ndg-q button{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#F6F7FA;font:600 13px 'Noto Sans KR',sans-serif;cursor:pointer;color:var(--sub)}
+#mg .ndg textarea{width:100%;box-sizing:border-box;border:1px solid #D7DBE5;border-radius:10px;padding:10px 12px;font:500 15px/1.5 'Noto Sans KR',sans-serif;resize:vertical}
+#mg .ndg-err{color:#C62828;font-size:14px;margin:4px 0 8px}
+#mg .ndg-ok{font-size:16px;font-weight:900;color:#1E7A3C;margin:2px 0 10px}
+#mg .ndg-msg{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;background:#F6F7FA;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6}
+#mg .ndg-acts{display:flex;gap:6px;margin-top:12px}
+#mg .ndg-acts .btn{flex:1;min-height:42px;font-size:14.5px}
+#mg .ndg-ban{background:#FFF8DF;border:1px solid #F2D27A;border-radius:16px;padding:14px 16px 16px;margin:16px 0 4px}
+#mg .ndg-ban-h{display:flex;align-items:center;gap:8px}
+#mg .ndg-ban-h b{font-size:16px;font-weight:900}
+#mg .ndg-ico{width:30px;height:30px;border-radius:50%;background:#F2B705;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#mg .ndg-tag{font-size:12.5px;font-weight:800;color:#7A5B00;background:#FFEDB0;border-radius:999px;padding:2px 9px}
+#mg .ndg-ban .ndg-x{margin-left:auto}
+#mg .ndg-ban-w{font-size:15.5px;font-weight:800;margin:10px 0 2px;color:var(--acc-d);word-break:keep-all}
+#mg .ndg-ban-d{font-size:14.5px;color:var(--sub);font-weight:600}
+#mg .ndg-ban-d em{font-style:normal;font-weight:900;color:#C24A00;margin-left:4px}
+#mg .ndg-ban-d em.late{color:#9AA0AA}
+#mg .ndg-ban-m{margin:8px 0 10px;font-size:15px;line-height:1.55}
+#mg .ndg-ban .btn.sm{display:inline-flex;width:auto;flex:none;margin-top:6px;padding:0 16px}
+@media (max-width:560px){#mg .top:has(.ndg-btn) .mgwho{display:none}}
