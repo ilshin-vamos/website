@@ -14,7 +14,7 @@
 
   /* ---------- 로그인(홈페이지 선수·학부모 로그인과 같은 세션) ---------- */
   function session() {
-    if (LOCAL) return Promise.resolve(/[?&]as=member/.test(location.search) ? 'local' : null);
+    if (LOCAL) return Promise.resolve(/[?&]as=(member|staff)/.test(location.search) ? 'local' : null);
     if (LS('iv_keep') === '0' && !document.cookie.split('; ').some(c => c.indexOf('iv_alive=') === 0)) return Promise.resolve(null);
     let s; try { s = JSON.parse(LS('iv-auth') || 'null'); } catch (e) { s = null; }
     if (!s || !s.access_token) return Promise.resolve(null);
@@ -30,7 +30,7 @@
     if (!r.ok) throw new Error(d.message || '불러오지 못했어요.');
     return d;
   }
-  let me = null;   // { name } — 로그인한 회원
+  let me = null;   // { name, staff, role } — 로그인한 회원 (staff: 임직원)
 
   /* ---------- 자료: /data/… 를 서버(또는 시안에서는 로컬)에서 ---------- */
   const lockSteps = d => { if (!d || !Array.isArray(d.steps)) return d;
@@ -96,8 +96,8 @@
   const books = async sub => (await getData(`${sub}/index.json`)).filter(b => b.sel !== '총정리' && b.ready !== false);
   const BOOK = {};
   const getBook = (bid, sub) => BOOK[sub + ':' + bid] || (BOOK[sub + ':' + bid] = getData(`${sub}/${bid}.json`).catch(e => { delete BOOK[sub + ':' + bid]; throw e; }));
-  const top = (back, label, mid = '') => `<div class="top"><button class="back" onclick="location.hash='${back}'">← ${label}</button>${mid}${who()}</div>`;
-  const who = () => me ? `<span class="mgwho">${esc(me.name || '회원')} · 기록 저장 중</span>` : '';
+  const top = (back, label, mid = '') => `<div class="top"><button class="back" onclick="location.hash='${back}'">← ${label}</button>${mid}${who()}${nudgeBtn()}</div>`;
+  const who = () => me ? `<span class="mgwho">${esc(me.staff ? `${me.name} ${me.role || ''}`.trim() : me.name || '회원')} · 기록 저장 중</span>` : '';
   const guestNote = () => me ? '' : `<div class="card" style="background:var(--acc-l);border:0"><b>로그인하지 않아도 책마다 앞 ${FREE}개 Step은 공부하고 시험 볼 수 있어요.</b><p class="hint" style="margin:4px 0 0">선수·학부모로 <a href="/login?next=${encodeURIComponent('/study' + location.hash)}">로그인</a>하면 모든 Step이 열리고, 공부 기록이 저장돼 어느 기기에서든 이어서 공부할 수 있어요.</p></div>`;
   const passOf = bid => Object.values(prog).filter(r => r.book === bid && r.passed).length;
 
@@ -134,7 +134,7 @@
       <a class="btn block" href="/login?next=${encodeURIComponent('/study' + location.hash)}">로그인하기</a><a class="btn block line" style="margin-top:8px" href="#/${sub}/${bid}">목록으로</a></div>`;
       return;
     }
-    markOpen(bid, n);
+    markOpen(bid, n); CUR_BOOK = book.kind === 'extra' ? '번외편 · 알파벳 발음' : (book.title || `${book.grade_ko} ${SUBJ[sub].name}`);
     const M = book.kind === 'topic' ? TopicStudy : sub === 'ko' ? KoStudy : ['so', 'hi', 'ma', 'sc'].includes(sub) ? TopicStudy : Study;
     if (sub === 'en') await Study.loadDict();
     LV = s.tier ? 'basic' : 'all';
@@ -414,6 +414,82 @@
   }
 
 
+  /* ---------- 공부 독려 링크 (임직원만 만든다) ----------
+     임직원이 지금 보고 있는 공부 화면(과목 · 책 · Step · 영역 · 레벨)으로 바로 가는 링크를 만든다.
+     링크(/study?n=…#/…)를 연 선수 · 학부모에게는 맨 위에 '공부 미션' 안내가 뜬다. 내용은 서버('study.nudge.*')에 저장돼서 고칠 수 없다. */
+  const NUDGE_TO = ['전체', '고등부', '중등부', '초등부'];
+  const MEGA = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M17 9a3.5 3.5 0 0 1 0 6M19.5 6.5a7 7 0 0 1 0 11"/></svg>';
+  function nudgeBtn() { return me && me.staff ? `<button type="button" class="ndg-btn" data-nudge title="이 화면으로 가는 공부 독려 링크를 만들어요">${MEGA}<span>독려 링크</span></button>` : ''; }
+  const WK = '일월화수목금토';
+  const dueTxt = d => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return ''; const t = new Date(d + 'T00:00:00'); return `${t.getMonth() + 1}월 ${t.getDate()}일(${WK[t.getDay()]})까지`; };
+  const dday = d => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return ''; const t = new Date(d + 'T00:00:00'), n = new Date(); n.setHours(0, 0, 0, 0); const k = Math.round((t - n) / 864e5); return k > 0 ? `D-${k}` : k === 0 ? 'D-DAY' : '기한 지남'; };
+  const ymd = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  function nudgeCtx() {   // 지금 화면: 과목 › 책 또는 영역 › Step·레벨
+    const p = location.hash.replace(/^#\/?/, '').replace(/\?.*$/, '').split('/').filter(Boolean), sub = SUBJ[p[0]];
+    const h1 = ((view().querySelector('h1.big') || {}).textContent || '').trim(), back = ((view().querySelector('.top .back') || {}).textContent || '').replace(/^←\s*/, '').trim();
+    const parts = [sub ? sub.name : '교과 과목'];
+    if (p[1] === 'areas') { parts.push(p[0] === 'ma' ? '영역별 총 정리' : p[0] === 'hi' ? '시대별 핵심' : '영역별로 공부하기'); if (p[3]) parts.push(back, h1); else if (p[2]) parts.push(h1); }
+    else if (p[1] === 'map') parts.push(h1 || '지도');
+    else if (p.length === 2) parts.push(h1);
+    else if (p.length >= 3) parts.push(CUR_BOOK || back, h1);
+    return { hash: '#/' + p.join('/'), label: [...new Set(parts.filter(Boolean))].join(' › ').slice(0, 140) };
+  }
+  let CUR_BOOK = '';
+  function nudgeOpen() {
+    const c = nudgeCtx(), wk = new Date(); wk.setDate(wk.getDate() + 7);
+    const dlg = document.createElement('div'); dlg.className = 'ndg-bg';
+    dlg.innerHTML = `<div class="ndg" role="dialog" aria-modal="true" aria-labelledby="ndgt">
+      <div class="ndg-h"><b id="ndgt">${MEGA} 공부 독려 링크 만들기</b><button type="button" class="ndg-x" data-x aria-label="닫기">✕</button></div>
+      <div class="ndg-f"><span class="ndg-l">공부할 곳</span><div class="ndg-where">${esc(c.label)}</div><small class="hint" style="margin:0">지금 보고 있는 화면으로 바로 열려요.</small></div>
+      <div class="ndg-f"><span class="ndg-l">누구에게</span><div class="ndg-pick">${NUDGE_TO.map((t, i) => `<button type="button" aria-pressed="${i ? 'false' : 'true'}">${t}</button>`).join('')}</div></div>
+      <div class="ndg-f"><span class="ndg-l">기한 <small>없어도 돼요</small></span><div class="ndg-due"><input type="date" id="ndgd" value="${ymd(wk)}"><span class="ndg-q">${[['오늘', 0], ['3일', 3], ['일주일', 7], ['없음', -1]].map(([t, k]) => `<button type="button" data-d="${k}">${t}</button>`).join('')}</span></div></div>
+      <label class="ndg-f"><span class="ndg-l">한마디</span><textarea id="ndgm" rows="3" maxlength="200">기한까지 공부하고 시험 통과해 보자! 💪</textarea></label>
+      <p class="ndg-err" id="ndge" hidden></p>
+      <button type="button" class="btn block" id="ndgg">링크 만들기</button>
+      <div id="ndgr" hidden></div></div>`;
+    root.appendChild(dlg);
+    const q = s => dlg.querySelector(s), close = () => dlg.remove();
+    dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-x]')) close(); });
+    q('.ndg-pick').onclick = e => { const b = e.target.closest('button'); if (b) q('.ndg-pick').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); };
+    q('.ndg-q').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.d; if (k < 0) q('#ndgd').value = ''; else { const t = new Date(); t.setDate(t.getDate() + k); q('#ndgd').value = ymd(t); } };
+    q('#ndgg').onclick = async () => {
+      const to = q('.ndg-pick [aria-pressed="true"]').textContent, due = q('#ndgd').value, msg = q('#ndgm').value.trim(), err = q('#ndge'); err.hidden = true;
+      const b = q('#ndgg'); b.disabled = true; b.textContent = '만드는 중…';
+      try {
+        const d = LOCAL ? { id: 'demo1234' } : await call({ action: 'study.nudge.make', hash: c.hash, label: c.label, to, due, msg });
+        if (LOCAL) LS('iv_ndg_demo', JSON.stringify({ hash: c.hash, label: c.label, to, due, msg, from: me.name, role: me.role }));
+        const url = `${location.origin}/study?n=${d.id}${c.hash}`;
+        const text = [`📣 [일신FC 바모스 공부] ${to === '전체' ? '' : to + ' '}공부 미션`, c.label, due ? `기한: ${dueTxt(due)}` : '', msg ? `"${msg}" — ${me.name} ${me.role || ''}`.trim() : '', url].filter(Boolean).join('\n');
+        q('#ndgg').style.display = 'none'; dlg.querySelectorAll('.ndg-f, #ndge').forEach(x => { x.style.display = 'none'; });
+        const r = q('#ndgr'); r.hidden = false;
+        r.innerHTML = `<div class="ndg-ok">✓ 링크를 만들었어요</div><div class="ndg-msg">${esc(text)}</div>
+          <div class="ndg-acts"><button type="button" class="btn" data-cp="all">메시지 복사</button><button type="button" class="btn line" data-cp="url">링크만 복사</button>${navigator.share ? '<button type="button" class="btn line" data-cp="share">공유하기</button>' : ''}</div>
+          <p class="hint" style="margin:8px 0 0">카카오톡 단체방 등에 붙여 넣으면 돼요. 링크를 연 사람에게는 공부 화면 맨 위에 이 미션이 보여요.</p>`;
+        r.onclick = async e => { const k = (e.target.closest('[data-cp]') || {}).dataset; if (!k || !k.cp) return;
+          if (k.cp === 'share') { try { await navigator.share({ text }); } catch (x) {} return; }
+          try { await navigator.clipboard.writeText(k.cp === 'url' ? url : text); window.toast('복사했어요.'); } catch (x) { window.toast('복사하지 못했어요. 길게 눌러 복사해 주세요.'); } };
+      } catch (x) { err.textContent = x.message || '만들지 못했어요.'; err.hidden = false; b.disabled = false; b.textContent = '링크 만들기'; }
+    };
+  }
+  root.addEventListener('click', e => { if (e.target.closest('[data-nudge]')) nudgeOpen(); });
+  window.addEventListener('hashchange', () => root.querySelectorAll('.ndg-bg').forEach(x => x.remove()));
+  // 링크로 들어온 사람: 맨 위에 공부 미션 안내 (닫으면 이 창에서는 다시 안 보임)
+  async function nudgeShow() {
+    const id = new URLSearchParams(location.search).get('n'); if (!id || !/^[a-z0-9]{6,16}$/.test(id)) return;
+    if (LS('iv_ndg_x_' + id) === '1') return;
+    let n; try { n = LOCAL ? JSON.parse(LS('iv_ndg_demo') || 'null') : (await call({ action: 'study.nudge.get', id })).nudge; } catch (e) { n = null; }
+    if (!n) return;
+    const box = document.createElement('div'); box.className = 'ndg-ban';
+    const dd = dday(n.due);
+    box.innerHTML = `<div class="ndg-ban-h"><span class="ndg-ico">${MEGA}</span><b>${esc(n.from || '')} ${esc(n.role || '')}님이 보낸 공부 미션</b>${n.to && n.to !== '전체' ? `<span class="ndg-tag">${esc(n.to)}</span>` : ''}<button type="button" class="ndg-x" aria-label="닫기">✕</button></div>
+      <div class="ndg-ban-w">${esc(n.label || '')}</div>
+      ${n.due ? `<div class="ndg-ban-d">기한 ${esc(dueTxt(n.due))}${dd ? ` <em class="${dd === '기한 지남' ? 'late' : ''}">${dd}</em>` : ''}</div>` : ''}
+      ${n.msg ? `<p class="ndg-ban-m">“${esc(n.msg)}”</p>` : ''}
+      <a class="btn sm" href="${esc(n.hash || '#/')}">여기서 공부하기 ›</a>`;
+    box.querySelector('.ndg-x').onclick = () => { LS('iv_ndg_x_' + id, '1'); box.remove(); };
+    root.querySelector('.wrap').prepend(box);
+  }
+
   /* ---------- 화면 이동 ---------- */
   let first = true;
   async function route() {
@@ -443,8 +519,8 @@
   window.addEventListener('hashchange', route);
   const start = async () => {
     const tk = await session();
-    if (tk) { try { if (LOCAL) me = { name: '홍길동 · 선수' }; else { const d = await call({ action: 'study.me' }); if (d.member) me = { name: d.name || '' }; } } catch (e) {} }
-    await loadProg(); route();
+    if (tk) { try { if (LOCAL) me = /[?&]as=staff/.test(location.search) ? { name: '홍두기', staff: true, role: '사무장' } : { name: '홍길동 · 선수' }; else { const d = await call({ action: 'study.me' }); if (d.member) me = { name: d.name || '', staff: !!d.staff, role: d.role || '' }; } } catch (e) {} }
+    await loadProg(); nudgeShow(); route();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
