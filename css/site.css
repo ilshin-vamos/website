@@ -325,6 +325,8 @@ body.home .b-sub a svg{color:#5B6273}
 .bx-year small{font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;color:#7A8296}
 .bx-meta{margin:0;font-size:13px;color:#8A90A0}
 .bx-empty{margin:0;padding:48px 0;text-align:center;color:#8A90A0}
+/* 분류 탭 · 검색으로 숨긴 글과 묶음 (display:flex 등이 [hidden]을 덮지 않게) */
+.bx-it[hidden],.bx-grp[hidden],.nk-tl[hidden],.bx-empty[hidden]{display:none!important}
 .bx h3,.bx h4{word-break:keep-all}
 /* 대회 · 리그 */
 .gm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
